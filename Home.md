@@ -1,6 +1,6 @@
 # VPX VR Injector — Wiki
 
-> **Current documentation target:** VPX VR Injector
+> **Current documentation target:** VPX VR Injector 0.96
 > VPX VR Injector adds a ready-to-use VR Room to an existing Visual Pinball X (`.vpx`) table, with automatic scaling, customizable cabinet artwork, presets, and special handling for some non-standard DMDs.
 
 ---
@@ -16,6 +16,18 @@
 The application injects the elements provided by the selected VR pack: cabinet, backbox, rails, legs, walls, floor, roof, DMD and other template-specific objects. It then adapts the Room to the playfield size of the source table.
 
 The goal is to quickly convert a standard VPX table into a VR-ready table without rebuilding the entire cabinet manually in VPX Editor.
+
+#### Version 0.96 highlights
+
+Version **0.96** adds:
+
+- reusable **Generic value presets** with `.vrippreset` import/export;
+- extraction and reuse of **images embedded in the source VPX table**;
+- suggested artwork filtering and **hover previews**;
+- direct **Use as...** assignment to cabinet slots;
+- smarter `*_Empty` mask handling in the texture editor;
+- **layer duplication**;
+- an **Available Images** browser directly inside the texture editor.
 
 ---
 
@@ -93,6 +105,24 @@ Values are expressed in VPX units (`upx`).
 
 The **↺** button resets all adjustments to zero.
 
+#### Generic value presets — new in 0.96
+
+The five Generic values can now be saved as reusable presets.
+
+Built-in presets include:
+
+- **Default**
+- **Example values**
+
+You can also:
+
+- create your own preset from the current Width / Length / X / Y / Z values;
+- delete user-created presets;
+- export a preset for sharing;
+- import a preset created by another user.
+
+Shared Generic presets use the `.vrippreset` extension.
+
 > Some packs, such as **Old School**, use pack-specific anchoring rules so independent legs, rails and other parts correctly follow the cabinet when its width or length changes.
 
 ---
@@ -123,6 +153,30 @@ You can:
 - drag and drop an image directly onto a slot;
 - click **✏ Edit** when the built-in editor is available.
 
+#### Source table images — new in 0.96
+
+When a VPX table is loaded, VPX VR Injector can extract usable images embedded in the source table.
+
+Because a VPX file may contain a very large number of internal images, the application first shows a curated list of **suggested images** based on their name, dimensions and aspect ratio.
+
+Typical suggestions can include:
+
+- backglass / backdrop / translite;
+- cabinet / side art;
+- blades / side panels;
+- speaker / grill;
+- apron / instruction cards;
+- backbox artwork;
+- other large images that may be useful for a VR cabinet.
+
+Use **Show all** when the desired image is not present in the suggested list.
+
+Hover an image name to display a thumbnail preview.
+
+The **Use as...** action lets you send an extracted image directly to a compatible cabinet slot.
+
+> Extracted images are validated and normalized before use, which improves compatibility with unusual image data stored inside some VPX files.
+
 ---
 
 ### 7. Built-in texture editor
@@ -137,12 +191,25 @@ It supports, among other features:
 - independent X and Y zoom;
 - rotation;
 - horizontal mirroring;
-- layer reordering;
+- layer reordering by buttons or drag and drop;
+- **duplicating the selected layer**;
 - importing the base template;
 - importing the default mask when the pack provides a `*_Empty` file;
-- resetting a layer.
+- resetting a layer;
+- opening **Available Images** to browse the images extracted from the source VPX table without leaving the editor.
 
-Files ending in **`_Empty`** are used as working masks/templates and do not automatically replace the final artwork.
+#### Smart `*_Empty` mask workflow
+
+When an extracted source-table image is assigned to a slot for which the selected pack provides a matching `*_Empty` file:
+
+1. the selected source-table artwork is added as the bottom layer;
+2. the `*_Empty` mask/template is added above it;
+3. the editor opens automatically;
+4. focus is placed on the artwork layer so it can immediately be moved, scaled or rotated under the mask.
+
+For slots without a matching `*_Empty` mask, the current slot artwork is kept as the base layer and the extracted image is added as an additional layer.
+
+Files ending in **`_Empty`** are therefore used as working masks/templates and do not automatically replace the final artwork.
 
 ---
 
@@ -257,6 +324,8 @@ When a newer release is available, the application displays the current version,
 - Start with **Auto dimensions** enabled and all Generic values set to `0`.
 - Only use Width / Length / X / Y / Z corrections when a template needs additional adjustment.
 - For a table using a DigitGrid DMD, quickly verify the VR result after the first injection.
+- When useful artwork already exists inside the source VPX, try the extracted-image suggestions before searching for external files.
+- Use `*_Empty` pack masks through **Use as...** when available: the editor will automatically place the source artwork underneath the mask.
 - For EM tables or tables using an integrated backglass display, remember to copy/rename the `.directb2s` file so it exactly matches the generated `_VR.vpx` filename.
 
 ---
@@ -272,6 +341,18 @@ When a newer release is available, the application displays the current version,
 Le logiciel injecte dans la table les éléments du pack VR sélectionné : cabinet, backbox, rails, pieds, murs, sol, plafond, DMD et autres éléments propres au template. Il adapte ensuite la Room à la taille du playfield de la table source.
 
 L'objectif est de pouvoir transformer rapidement une table VPX classique en table VR, sans avoir à reconstruire manuellement toute la cabine dans VPX Editor.
+
+#### Principales nouveautés de la version 0.96
+
+La version **0.96** ajoute :
+
+- des **presets de valeurs Generic** réutilisables avec import/export `.vrippreset` ;
+- l'extraction et la réutilisation des **images intégrées à la table VPX source** ;
+- une sélection d'artworks suggérés avec **aperçu au survol** ;
+- l'affectation directe via **Utiliser comme...** ;
+- une meilleure gestion des masques `*_Empty` dans l'éditeur ;
+- la **duplication des calques** ;
+- un navigateur **Images disponibles** directement dans l'éditeur de textures.
 
 ---
 
@@ -349,6 +430,24 @@ Les valeurs sont exprimées en unités VPX (`upx`).
 
 Le bouton **↺** remet tous les réglages à zéro.
 
+#### Presets de valeurs Generic — nouveauté 0.96
+
+Les cinq valeurs Generic peuvent maintenant être enregistrées sous forme de presets réutilisables.
+
+Les presets intégrés comprennent :
+
+- **Default / Défaut**
+- **Example values / Valeurs d'exemple**
+
+Vous pouvez également :
+
+- créer votre propre preset à partir des valeurs Width / Length / X / Y / Z actuelles ;
+- supprimer les presets créés par l'utilisateur ;
+- exporter un preset pour le partager ;
+- importer un preset créé par un autre utilisateur.
+
+Les presets Generic partagés utilisent l'extension `.vrippreset`.
+
 > Certains packs, comme **Old School**, utilisent une logique d'ancrage spécifique afin que les pieds, rails et autres pièces indépendantes suivent correctement le cabinet pendant les changements de largeur ou de longueur.
 
 ---
@@ -379,6 +478,30 @@ Vous pouvez :
 - glisser-déposer une image directement sur une zone ;
 - cliquer sur **✏ Éditer** lorsqu'un éditeur est disponible.
 
+#### Images de la table source — nouveauté 0.96
+
+Lorsqu'une table VPX est chargée, VPX VR Injector peut extraire les images utilisables intégrées directement dans la table source.
+
+Comme un fichier VPX peut contenir un très grand nombre d'images internes, le logiciel affiche d'abord une liste d'**images suggérées** en se basant notamment sur leur nom, leurs dimensions et leur ratio.
+
+Les suggestions peuvent par exemple inclure :
+
+- backglass / backdrop / translite ;
+- cabinet / side art ;
+- blades / panneaux latéraux ;
+- speaker / grill ;
+- apron / cartes d'instructions ;
+- artwork du backbox ;
+- autres grandes images susceptibles d'être utiles pour le cabinet VR.
+
+Utilisez **Tout afficher** si l'image recherchée n'apparaît pas dans les suggestions.
+
+Survolez le nom d'une image pour afficher son aperçu.
+
+L'action **Utiliser comme...** permet d'envoyer directement une image extraite vers un slot compatible du cabinet.
+
+> Les images extraites sont validées et normalisées avant leur utilisation, ce qui améliore la compatibilité avec certaines données d'image inhabituelles intégrées aux fichiers VPX.
+
 ---
 
 ### 7. Éditeur d'images intégré
@@ -393,12 +516,25 @@ Il prend notamment en charge :
 - zoom X et Y indépendants ;
 - rotation ;
 - miroir horizontal ;
-- réorganisation des calques ;
+- réorganisation des calques avec les boutons ou par glisser-déposer ;
+- **duplication du calque sélectionné** ;
 - import du template de base ;
 - import du masque par défaut lorsqu'un fichier `*_Empty` est fourni par le pack ;
-- réinitialisation d'un calque.
+- réinitialisation d'un calque ;
+- bouton **Images disponibles** permettant de parcourir les images extraites de la table VPX source sans quitter l'éditeur.
 
-Les fichiers terminant par **`_Empty`** sont utilisés comme masques/templates de travail et ne remplacent pas automatiquement l'artwork final.
+#### Gestion intelligente des masques `*_Empty`
+
+Lorsqu'une image extraite de la table source est affectée à un slot pour lequel le pack sélectionné possède un fichier `*_Empty` correspondant :
+
+1. l'artwork sélectionné est ajouté comme calque inférieur ;
+2. le masque/template `*_Empty` est ajouté au-dessus ;
+3. l'éditeur s'ouvre automatiquement ;
+4. le focus est placé sur le calque de l'artwork afin de pouvoir immédiatement le déplacer, le redimensionner ou le faire pivoter sous le masque.
+
+Pour les slots ne possédant pas de masque `*_Empty`, l'image actuelle du slot reste utilisée comme base et l'image extraite est ajoutée comme calque supplémentaire.
+
+Les fichiers terminant par **`_Empty`** servent donc de masques/templates de travail et ne remplacent pas automatiquement l'artwork final.
 
 ---
 
@@ -513,6 +649,8 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 - Commencez toujours avec **Dimensions auto** et des valeurs Generic à `0`.
 - N'utilisez les corrections Width / Length / X / Y / Z que si le template nécessite un ajustement supplémentaire.
 - Pour une table utilisant un DMD DigitGrid, vérifiez rapidement le résultat en VR après la première injection.
+- Si un artwork utile est déjà intégré à la table VPX source, consultez d'abord les suggestions d'images extraites avant de chercher un fichier externe.
+- Lorsqu'un masque `*_Empty` est disponible, utilisez **Utiliser comme...** : l'éditeur placera automatiquement l'artwork de la table source sous le masque.
 - Pour les tables EM ou celles utilisant un affichage intégré au backglass, pensez à copier/renommer le fichier `.directb2s` afin qu'il corresponde exactement au nom du fichier `_VR.vpx` généré.
 
 ---
