@@ -1,6 +1,6 @@
 # VPX VR Injector — Wiki
 
-> **Current documentation target:** VPX VR Injector 0.96
+> **Current documentation target:** VPX VR Injector 0.97
 > VPX VR Injector adds a ready-to-use VR Room to an existing Visual Pinball X (`.vpx`) table, with automatic scaling, customizable cabinet artwork, presets, and special handling for some non-standard DMDs.
 
 ---
@@ -17,17 +17,22 @@ The application injects the elements provided by the selected VR pack: cabinet, 
 
 The goal is to quickly convert a standard VPX table into a VR-ready table without rebuilding the entire cabinet manually in VPX Editor.
 
-#### Version 0.96 highlights
+#### Version 0.97 highlights
 
-Version **0.96** adds:
+Version **0.97** adds:
 
-- reusable **Generic value presets** with `.vrippreset` import/export;
-- extraction and reuse of **images embedded in the source VPX table**;
-- suggested artwork filtering and **hover previews**;
-- direct **Use as...** assignment to cabinet slots;
-- smarter `*_Empty` mask handling in the texture editor;
-- **layer duplication**;
-- an **Available Images** browser directly inside the texture editor.
+- optional **360° Mixed Reality sphere** injection;
+- selectable MR sphere colors: **Green, Magenta, White or Black**;
+- an in-game **F12 VR Environment** option to switch between the standard VR Room and Mixed Reality;
+- precise **keyboard image nudging** in the texture editor;
+- corrected resize direction for all corner handles;
+- **Duplicate to opposite side** for symmetric cabinet artwork;
+- native Windows minimize / maximize / restore controls for editor windows;
+- safer VPX material injection, fixing duplicated-material warnings and affected pink VR objects;
+- refreshed **Bally** pack data and corrected Bally backglass scaling;
+- a more compact UI with a scrollable options panel, fixed Inject VR button and smaller log area.
+
+All 0.96 Generic preset, source-image extraction, `*_Empty` mask and Available Images features remain included.
 
 ---
 
@@ -187,12 +192,15 @@ It supports, among other features:
 
 - multiple layers;
 - image positioning;
-- resizing;
+- precise keyboard nudging with **Arrow = 1 px** and **Shift + Arrow = 10 px**;
+- resizing with corrected corner-drag direction;
 - independent X and Y zoom;
 - rotation;
 - horizontal mirroring;
 - layer reordering by buttons or drag and drop;
 - **duplicating the selected layer**;
+- **Duplicate to opposite side** to automatically create/update a horizontally mirrored copy at the symmetric position;
+- native Windows minimize / maximize / restore controls for the editor window;
 - importing the base template;
 - importing the default mask when the pack provides a `*_Empty` file;
 - resetting a layer;
@@ -226,7 +234,50 @@ Presets are associated with the relevant VR pack.
 
 ---
 
-### 9. DigitGrid / Flasher DMD — new in 0.95
+
+### 9. Mixed Reality 360° sphere — new in 0.97
+
+Version 0.97 can optionally inject a **360° sphere for Mixed Reality** together with the selected VR Room.
+
+Enable **360° Mixed Reality Sphere** before injection, then choose the chroma-key / background color:
+
+- **Green** — `RGB(0, 255, 0)`
+- **Magenta** — `RGB(255, 0, 255)`
+- **White** — `RGB(255, 255, 255)`
+- **Black** — `RGB(0, 0, 0)`
+
+When this option is enabled, VPX VR Injector also adds a **VR Environment** option to the table's **F12 menu**.
+
+Available in-game modes:
+
+- **VR Room** — normal room, walls/floor/roof visible, MR sphere hidden.
+- **Mixed Reality** — room environment hidden, 360° MR sphere visible.
+
+The standard **VR Room is the default mode when the table starts**.
+
+The cabinet, backbox, DMD, rails, legs and other pinball hardware remain visible when switching to Mixed Reality.
+
+> Version 0.97 uses the sphere/chroma-key workflow only. Native passthrough-depth integration is not part of this release.
+
+---
+
+### 10. Material injection reliability — new in 0.97
+
+The material injector was updated to better match current VPX material storage.
+
+This fixes cases where:
+
+- original materials appeared twice in VPX Editor;
+- VPX displayed a Dear ImGui warning about conflicting IDs when opening a material list;
+- an injected VR object referenced a material that was not actually present and therefore rendered pink / magenta.
+
+Legacy and modern VPX material structures are now kept synchronized during injection, and only materials that really exist after injection are considered valid for VR objects.
+
+The Bally pack was also refreshed from a new reference VR Room. Its updated template materials are preserved, and the Bally backglass no longer receives the automatic length-axis scaling that could visually shift it on shorter or longer source tables.
+
+---
+
+### 11. DigitGrid / Flasher DMD — new in 0.95
 
 Some tables do not use a standard VPinMAME-driven DMD. Instead, their display is built directly in VPX using **Flasher** objects, commonly named:
 
@@ -257,7 +308,7 @@ After injection, a popup informs the user that a DigitGrid-type DMD was detected
 
 ---
 
-### 10. EM tables, integrated backglass displays and `.directb2s` files
+### 12. EM tables, integrated backglass displays and `.directb2s` files
 
 For **EM tables**, and more generally for tables whose score display or DMD is integrated into the backglass, the corresponding **DirectB2S** file must remain in the same folder as the generated VR table.
 
@@ -281,7 +332,7 @@ In practice, after generating the VR table, make a copy of the original `.direct
 
 ---
 
-### 11. Pack previews
+### 13. Pack previews
 
 The **`?`** button next to the VR Room selector opens the selected pack preview.
 
@@ -295,7 +346,7 @@ The image filename matches the internal pack name.
 
 ---
 
-### 12. Language and interface
+### 14. Language and interface
 
 The application supports **French and English**.
 
@@ -307,9 +358,11 @@ The **View** menu also lets you:
 - increase font size;
 - restore the default font size.
 
+In 0.97, the right-side settings area is scrollable, the **Inject VR** button remains fixed and visible at the bottom, and the **LOG** panel uses a more compact height.
+
 ---
 
-### 13. Updates
+### 15. Updates
 
 Use **Help → Check for updates** to check the latest release available from the official GitHub repository.
 
@@ -317,7 +370,7 @@ When a newer release is available, the application displays the current version,
 
 ---
 
-### 14. Recommendations
+### 16. Recommendations
 
 - Keep **Original backup** enabled while testing.
 - Test the generated table in VPX before deleting or replacing your source file.
@@ -327,6 +380,8 @@ When a newer release is available, the application displays the current version,
 - When useful artwork already exists inside the source VPX, try the extracted-image suggestions before searching for external files.
 - Use `*_Empty` pack masks through **Use as...** when available: the editor will automatically place the source artwork underneath the mask.
 - For EM tables or tables using an integrated backglass display, remember to copy/rename the `.directb2s` file so it exactly matches the generated `_VR.vpx` filename.
+- For Mixed Reality, start with the **Black** sphere on setups that support black-background removal; Green, Magenta and White remain available for other chroma-key workflows.
+- Use the generated table's **F12 → VR Environment** option to switch between the normal VR Room and Mixed Reality.
 
 ---
 
@@ -342,17 +397,22 @@ Le logiciel injecte dans la table les éléments du pack VR sélectionné : cabi
 
 L'objectif est de pouvoir transformer rapidement une table VPX classique en table VR, sans avoir à reconstruire manuellement toute la cabine dans VPX Editor.
 
-#### Principales nouveautés de la version 0.96
+#### Principales nouveautés de la version 0.97
 
-La version **0.96** ajoute :
+La version **0.97** ajoute :
 
-- des **presets de valeurs Generic** réutilisables avec import/export `.vrippreset` ;
-- l'extraction et la réutilisation des **images intégrées à la table VPX source** ;
-- une sélection d'artworks suggérés avec **aperçu au survol** ;
-- l'affectation directe via **Utiliser comme...** ;
-- une meilleure gestion des masques `*_Empty` dans l'éditeur ;
-- la **duplication des calques** ;
-- un navigateur **Images disponibles** directement dans l'éditeur de textures.
+- l'injection optionnelle d'une **sphère 360° Mixed Reality** ;
+- le choix de la couleur MR : **Vert, Magenta, Blanc ou Noir** ;
+- une option **VR Environment dans le menu F12** pour basculer en jeu entre la VR Room standard et la Mixed Reality ;
+- le **déplacement précis des images au clavier** dans l'éditeur ;
+- la correction du sens de redimensionnement sur tous les coins ;
+- **Dupliquer à l'opposé** pour créer automatiquement un artwork de caisse symétrique ;
+- les contrôles Windows natifs réduire / agrandir / restaurer dans les fenêtres d'édition ;
+- une injection des matériaux VPX plus sûre, corrigeant les doublons et certains objets VR roses ;
+- une mise à jour du pack **Bally** et une correction du scaling de son backglass ;
+- une interface plus compacte avec panneau d'options scrollable, bouton Injecter VR fixe et LOG réduit.
+
+Toutes les fonctions de la 0.96 concernant les presets Generic, l'extraction d'images, les masques `*_Empty` et les Images disponibles restent incluses.
 
 ---
 
@@ -512,12 +572,15 @@ Il prend notamment en charge :
 
 - plusieurs calques ;
 - déplacement des images ;
-- redimensionnement ;
+- ajustement précis au clavier avec **Flèche = 1 px** et **Shift + Flèche = 10 px** ;
+- redimensionnement avec sens de déplacement des coins corrigé ;
 - zoom X et Y indépendants ;
 - rotation ;
 - miroir horizontal ;
 - réorganisation des calques avec les boutons ou par glisser-déposer ;
 - **duplication du calque sélectionné** ;
+- **Dupliquer à l'opposé** pour créer/mettre à jour automatiquement une copie miroir placée symétriquement ;
+- boutons Windows natifs réduire / agrandir / restaurer dans la fenêtre d'édition ;
 - import du template de base ;
 - import du masque par défaut lorsqu'un fichier `*_Empty` est fourni par le pack ;
 - réinitialisation d'un calque ;
@@ -551,7 +614,50 @@ Les presets sont associés au pack concerné.
 
 ---
 
-### 9. DMD DigitGrid / Flashers — nouveauté 0.95
+
+### 9. Sphère 360° Mixed Reality — nouveauté 0.97
+
+La version 0.97 permet d'injecter en option une **sphère 360° pour la Mixed Reality** en même temps que la VR Room sélectionnée.
+
+Activez **Sphère 360° Mixed Reality** avant l'injection, puis choisissez la couleur de chroma-key / fond :
+
+- **Vert** — `RGB(0, 255, 0)`
+- **Magenta** — `RGB(255, 0, 255)`
+- **Blanc** — `RGB(255, 255, 255)`
+- **Noir** — `RGB(0, 0, 0)`
+
+Lorsque cette option est activée, VPX VR Injector ajoute aussi une option **VR Environment** dans le **menu F12** de la table.
+
+Modes disponibles en jeu :
+
+- **VR Room** — salle normale, murs/sol/plafond visibles, sphère MR masquée.
+- **Mixed Reality** — environnement de la Room masqué, sphère MR 360° visible.
+
+La **VR Room standard est le mode par défaut au lancement de la table**.
+
+Le cabinet, le backbox, le DMD, les rails, les pieds et les autres éléments du pincab restent visibles lors du passage en Mixed Reality.
+
+> La version 0.97 utilise uniquement le workflow sphère/chroma-key. L'intégration native du passthrough depth n'est pas incluse dans cette release.
+
+---
+
+### 10. Fiabilité de l'injection des matériaux — nouveauté 0.97
+
+Le système d'injection des matériaux a été adapté pour mieux correspondre au stockage actuel des matériaux dans VPX.
+
+Cela corrige notamment les cas où :
+
+- les matériaux d'origine apparaissaient en double dans VPX Editor ;
+- VPX affichait un warning Dear ImGui concernant des IDs en conflit lors de l'ouverture d'une liste de matériaux ;
+- un objet VR injecté pointait vers un matériau qui n'existait finalement pas dans la table et apparaissait donc rose / magenta.
+
+Les structures de matériaux legacy et modernes de VPX sont désormais maintenues synchronisées pendant l'injection, et seuls les matériaux réellement présents après injection sont considérés comme valides pour les objets VR.
+
+Le pack Bally a également été reconstruit depuis une nouvelle VR Room de référence. Ses matériaux de template mis à jour sont conservés, et le backglass Bally ne subit plus le scaling automatique sur l'axe de longueur qui pouvait le décaler visuellement sur certaines tables.
+
+---
+
+### 11. DMD DigitGrid / Flashers — nouveauté 0.95
 
 Certaines tables n'utilisent pas un DMD classique piloté par VPinMAME. Leur affichage est construit directement dans VPX à partir d'objets **Flasher**, souvent nommés :
 
@@ -582,7 +688,7 @@ Après injection, une popup indique que ce type de DMD a été détecté et repo
 
 ---
 
-### 10. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
+### 12. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
 
 Pour les **tables EM**, et plus généralement pour les tables dont le score ou le DMD est intégré au backglass, il faut conserver le fichier **DirectB2S** correspondant dans le même dossier que la table VR générée.
 
@@ -606,7 +712,7 @@ En pratique, après la génération de la table VR, faites une copie du fichier 
 
 ---
 
-### 11. Aperçu des packs
+### 13. Aperçu des packs
 
 Le bouton **`?`** situé à côté du choix de la VR Room ouvre l'image d'aperçu du pack.
 
@@ -620,7 +726,7 @@ Le nom de l'image correspond au nom interne du pack.
 
 ---
 
-### 12. Langue et interface
+### 14. Langue et interface
 
 L'application possède une interface **Français / English**.
 
@@ -632,9 +738,11 @@ Le menu **Affichage** permet également de :
 - augmenter la taille de police ;
 - revenir à la taille par défaut.
 
+En 0.97, la zone de réglages à droite est scrollable, le bouton **Injecter VR** reste fixe et toujours visible en bas, et le panneau **LOG** est plus compact.
+
 ---
 
-### 13. Mise à jour
+### 15. Mise à jour
 
 Le menu **Aide → Vérifier les mises à jour** vérifie la dernière release disponible sur le dépôt GitHub officiel.
 
@@ -642,7 +750,7 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 
 ---
 
-### 14. Conseils
+### 16. Conseils
 
 - Gardez **Sauvegarde originale** activé pendant vos tests.
 - Testez la table générée dans VPX avant de supprimer votre fichier source.
@@ -652,6 +760,8 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 - Si un artwork utile est déjà intégré à la table VPX source, consultez d'abord les suggestions d'images extraites avant de chercher un fichier externe.
 - Lorsqu'un masque `*_Empty` est disponible, utilisez **Utiliser comme...** : l'éditeur placera automatiquement l'artwork de la table source sous le masque.
 - Pour les tables EM ou celles utilisant un affichage intégré au backglass, pensez à copier/renommer le fichier `.directb2s` afin qu'il corresponde exactement au nom du fichier `_VR.vpx` généré.
+- Pour la Mixed Reality, commencez par la sphère **Noire** sur les configurations permettant de supprimer le fond noir ; Vert, Magenta et Blanc restent disponibles pour les autres workflows de chroma-key.
+- Utilisez **F12 → VR Environment** dans la table générée pour basculer entre la VR Room normale et la Mixed Reality.
 
 ---
 
