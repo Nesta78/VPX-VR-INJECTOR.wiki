@@ -1,6 +1,6 @@
 # VPX VR Injector — Wiki
 
-> **Current documentation target:** VPX VR Injector
+> **Current documentation target:** VPX VR Injector v1.1
 > VPX VR Injector adds a ready-to-use VR Room to an existing Visual Pinball X (`.vpx`) table, with automatic scaling, customizable cabinet artwork, presets, and special handling for some non-standard DMDs.
 
 ---
@@ -17,22 +17,23 @@ The application injects the elements provided by the selected VR pack: cabinet, 
 
 The goal is to quickly convert a standard VPX table into a VR-ready table without rebuilding the entire cabinet manually in VPX Editor.
 
-#### Version 0.97 highlights
+#### Version 1.1 highlights
 
-Version **0.97** adds:
+Version **1.1** adds a complete artwork-generation workflow around Gemini Web and improves Generic positioning and the texture editor:
 
-- optional **360° Mixed Reality sphere** injection;
-- selectable MR sphere colors: **Green, Magenta, White or Black**;
-- an in-game **F12 VR Environment** option to switch between the standard VR Room and Mixed Reality;
-- precise **keyboard image nudging** in the texture editor;
-- corrected resize direction for all corner handles;
-- **Duplicate to opposite side** for symmetric cabinet artwork;
-- native Windows minimize / maximize / restore controls for editor windows;
-- safer VPX material injection, fixing duplicated-material warnings and affected pink VR objects;
-- refreshed **Bally** pack data and corrected Bally backglass scaling;
-- a more compact UI with a scrollable options panel, fixed Inject VR button and smaller log area.
+- **Generate artwork with Gemini** from the main window;
+- select **multiple images extracted from the source VPX** as visual references;
+- choose a target slot and automatically use the matching **green-mask template** for the selected VR pack;
+- slot-specific prompts for **Cabinet, Backbox, Backglass, VR Walls, Floor and Roof**;
+- strict cabinet prompt rules for mirrored sides, **90° side-art orientation**, protected cutouts/hardware and full green-mask coverage;
+- automatic temporary Gemini folder with references, template and `gemini_prompt.txt`;
+- the prompt is copied to the clipboard and Gemini Web plus the temporary folder are opened for drag-and-drop;
+- **Paste Image / `Ctrl+V`** in the texture editor to add clipboard artwork as a new layer;
+- the texture editor exposes the **same Gemini artwork assistant** as the main window;
+- centered Generic X coordinates: **`X = 0` keeps the cabinet horizontally centered** when Width changes;
+- contextual **Old School Width / Length warning** because these dimensions are proportional.
 
-All 0.96 Generic preset, source-image extraction, `*_Empty` mask and Available Images features remain included.
+All previous Mixed Reality, source-image extraction, Generic preset, `*_Empty` mask, DigitGrid and material-reliability features remain included.
 
 ---
 
@@ -62,7 +63,7 @@ Click the **`?`** button next to the VR Room selector to display a preview of th
 1. Start **VPX VR Injector**.
 2. Select a **VR Room**.
 3. Drag your `.vpx` file onto the **TABLE VPX** area, or click it to browse for a file.
-4. Optionally customize the cabinet textures.
+4. Optionally customize the cabinet textures, reuse extracted source-table images, or use **Generate artwork with Gemini** to prepare new artwork.
 5. Keep **Auto dimensions** enabled in most cases.
 6. Adjust the **Generic** values if necessary.
 7. Click **Inject VR**.
@@ -102,7 +103,7 @@ The **Generic** controls provide manual corrections on top of the automatic calc
 
 #### Position
 
-- **X Offset**: moves the VR Room left or right.
+- **X Offset**: moves the VR Room left or right. In the current centered coordinate system, **`X = 0` represents the horizontal center**; Width changes are compensated so the cabinet remains centered unless you deliberately change X.
 - **Y Offset**: adjusts its vertical position in the Room.
 - **Z Offset**: adjusts its depth / position toward the player.
 
@@ -128,7 +129,7 @@ You can also:
 
 Shared Generic presets use the `.vrippreset` extension.
 
-> Some packs, such as **Old School**, use pack-specific anchoring rules so independent legs, rails and other parts correctly follow the cabinet when its width or length changes.
+> Some packs, such as **Old School**, use pack-specific anchoring rules so independent legs, rails and other parts correctly follow the cabinet when its width or length changes. Old School Width / Length values are **proportional adjustments**: for example `+10 ≈ 110%`, `+50 ≈ 150%`, `+100 ≈ 200%`. Very large values can therefore create very large geometry changes.
 
 ---
 
@@ -199,12 +200,14 @@ It supports, among other features:
 - horizontal mirroring;
 - layer reordering by buttons or drag and drop;
 - **duplicating the selected layer**;
+- **Paste Image** / `Ctrl+V` to add an image from the Windows clipboard as a new layer;
 - **Duplicate to opposite side** to automatically create/update a horizontally mirrored copy at the symmetric position;
 - native Windows minimize / maximize / restore controls for the editor window;
 - importing the base template;
 - importing the default mask when the pack provides a `*_Empty` file;
 - resetting a layer;
-- opening **Available Images** to browse the images extracted from the source VPX table without leaving the editor.
+- opening **Available Images** to browse the images extracted from the source VPX table without leaving the editor;
+- opening the same **Generate artwork with Gemini** assistant available from the main window.
 
 #### Smart `*_Empty` mask workflow
 
@@ -221,7 +224,83 @@ Files ending in **`_Empty`** are therefore used as working masks/templates and d
 
 ---
 
-### 8. Image presets
+### 8. Generate artwork with Gemini — new in 1.1
+
+Version 1.1 adds a guided workflow for preparing artwork with **Gemini Web** without requiring a Gemini API integration inside VPX VR Injector.
+
+#### From the main window
+
+After loading a VPX table, click **Generate artwork with Gemini**.
+
+The assistant lets you:
+
+1. select one or several images extracted from the source table;
+2. preview the available reference images;
+3. choose the target artwork slot;
+4. optionally add your own extra instructions;
+5. review or edit the complete generated Gemini prompt.
+
+Available Gemini targets depend on the selected VR pack and on the mask templates provided for that pack. They can include:
+
+- Cabinet;
+- Backbox;
+- Backglass;
+- Left VR Wall;
+- Right VR Wall;
+- Floor;
+- Roof.
+
+#### Green-mask templates
+
+VPX VR Injector automatically associates the selected pack / slot with the matching **green-mask template**.
+
+The generated prompt tells Gemini that:
+
+- **only green pixels are editable**;
+- every green pixel must be replaced by finished artwork;
+- all non-green pixels, including protected internal cutouts and hardware, must remain unchanged;
+- generated artwork must stay strictly inside the green mask.
+
+The Cabinet prompt adds additional rules for:
+
+- mirrored left / right side artwork;
+- **90° rotated side-art orientation** in the flat texture template;
+- preservation of protected elements such as the red Start button and internal cutouts when present in the template;
+- complete coverage of disconnected green regions, corners and narrow mask areas.
+
+#### Temporary Gemini folder
+
+When you continue, VPX VR Injector creates a temporary folder containing:
+
+```text
+1_reference_....png
+2_reference_....png
+...
+N_TEMPLATE_<slot>.jpg
+gemini_prompt.txt
+```
+
+The exact number of reference images depends on your selection.
+
+The application then:
+
+1. copies the generated prompt to the clipboard;
+2. opens the temporary folder;
+3. opens Gemini Web;
+4. attempts to bring Gemini to the foreground on Windows.
+
+**Drag all prepared reference images plus the template from the temporary folder into Gemini, then paste the generated prompt.**
+
+> This workflow uses Gemini Web. VPX VR Injector does not send the images through a paid Gemini API and does not require its own AI server. Availability and usage limits are therefore determined by the user's Gemini account / web service.
+
+> AI image generation is not pixel-deterministic. The prompt strongly requests strict mask preservation and complete green coverage, but always visually verify the generated texture before importing it into VPX VR Injector.
+
+#### Returning the generated image to the editor
+
+Copy the generated image, return to the built-in texture editor and use **Paste Image** or press **`Ctrl+V`**. The clipboard image is imported as a new layer, making the Gemini → editor workflow much faster.
+
+
+### 9. Image presets
 
 **Image Presets** let you save an artwork configuration and reuse it later.
 
@@ -235,7 +314,7 @@ Presets are associated with the relevant VR pack.
 ---
 
 
-### 9. Mixed Reality 360° sphere — new in 0.97
+### 10. Mixed Reality 360° sphere
 
 Version 0.97 can optionally inject a **360° sphere for Mixed Reality** together with the selected VR Room.
 
@@ -261,7 +340,7 @@ The cabinet, backbox, DMD, rails, legs and other pinball hardware remain visible
 
 ---
 
-### 10. Material injection reliability — new in 0.97
+### 11. Material injection reliability
 
 The material injector was updated to better match current VPX material storage.
 
@@ -277,7 +356,7 @@ The Bally pack was also refreshed from a new reference VR Room. Its updated temp
 
 ---
 
-### 11. DigitGrid / Flasher DMD — new in 0.95
+### 12. DigitGrid / Flasher DMD
 
 Some tables do not use a standard VPinMAME-driven DMD. Instead, their display is built directly in VPX using **Flasher** objects, commonly named:
 
@@ -308,7 +387,7 @@ After injection, a popup informs the user that a DigitGrid-type DMD was detected
 
 ---
 
-### 12. EM tables, integrated backglass displays and `.directb2s` files
+### 13. EM tables, integrated backglass displays and `.directb2s` files
 
 For **EM tables**, and more generally for tables whose score display or DMD is integrated into the backglass, the corresponding **DirectB2S** file must remain in the same folder as the generated VR table.
 
@@ -332,7 +411,7 @@ In practice, after generating the VR table, make a copy of the original `.direct
 
 ---
 
-### 13. Pack previews
+### 14. Pack previews
 
 The **`?`** button next to the VR Room selector opens the selected pack preview.
 
@@ -346,7 +425,7 @@ The image filename matches the internal pack name.
 
 ---
 
-### 14. Language and interface
+### 15. Language and interface
 
 The application supports **French and English**.
 
@@ -358,11 +437,11 @@ The **View** menu also lets you:
 - increase font size;
 - restore the default font size.
 
-In 0.97, the right-side settings area is scrollable, the **Inject VR** button remains fixed and visible at the bottom, and the **LOG** panel uses a more compact height.
+In the current version, the right-side settings area is scrollable, the **Inject VR** button remains fixed and visible at the bottom, and the **LOG** panel uses a more compact height.
 
 ---
 
-### 15. Updates
+### 16. Updates
 
 Use **Help → Check for updates** to check the latest release available from the official GitHub repository.
 
@@ -370,7 +449,7 @@ When a newer release is available, the application displays the current version,
 
 ---
 
-### 16. Recommendations
+### 17. Recommendations
 
 - Keep **Original backup** enabled while testing.
 - Test the generated table in VPX before deleting or replacing your source file.
@@ -397,22 +476,23 @@ Le logiciel injecte dans la table les éléments du pack VR sélectionné : cabi
 
 L'objectif est de pouvoir transformer rapidement une table VPX classique en table VR, sans avoir à reconstruire manuellement toute la cabine dans VPX Editor.
 
-#### Principales nouveautés de la version 0.97
+#### Principales nouveautés de la version 1.1
 
-La version **0.97** ajoute :
+La version **1.1** ajoute un workflow complet de création d'artworks autour de Gemini Web et améliore les réglages Generic ainsi que l'éditeur de textures :
 
-- l'injection optionnelle d'une **sphère 360° Mixed Reality** ;
-- le choix de la couleur MR : **Vert, Magenta, Blanc ou Noir** ;
-- une option **VR Environment dans le menu F12** pour basculer en jeu entre la VR Room standard et la Mixed Reality ;
-- le **déplacement précis des images au clavier** dans l'éditeur ;
-- la correction du sens de redimensionnement sur tous les coins ;
-- **Dupliquer à l'opposé** pour créer automatiquement un artwork de caisse symétrique ;
-- les contrôles Windows natifs réduire / agrandir / restaurer dans les fenêtres d'édition ;
-- une injection des matériaux VPX plus sûre, corrigeant les doublons et certains objets VR roses ;
-- une mise à jour du pack **Bally** et une correction du scaling de son backglass ;
-- une interface plus compacte avec panneau d'options scrollable, bouton Injecter VR fixe et LOG réduit.
+- **Générer un artwork avec Gemini** depuis la fenêtre principale ;
+- sélection de **plusieurs images extraites de la table VPX source** comme références visuelles ;
+- choix du slot cible avec utilisation automatique du **template à masque vert** correspondant au pack VR sélectionné ;
+- prompts adaptés pour **Cabinet, Backbox, Backglass, murs VR, sol et plafond** ;
+- règles spécifiques au Cabinet pour les sides miroir, leur **orientation à 90°**, la protection des découpes/hardware et le remplissage complet du masque vert ;
+- création automatique d'un dossier temporaire Gemini contenant les références, le template et `gemini_prompt.txt` ;
+- copie du prompt dans le presse-papiers et ouverture de Gemini Web + du dossier temporaire pour le glisser-déposer ;
+- **Coller une image / `Ctrl+V`** dans l'éditeur pour ajouter une image du presse-papiers comme nouveau calque ;
+- accès au **même assistant Gemini** depuis l'éditeur que depuis la fenêtre principale ;
+- coordonnées Generic X centrées : **`X = 0` conserve le cabinet centré horizontalement** lorsque Width change ;
+- avertissement contextuel **Old School Width / Length**, car ces dimensions sont proportionnelles.
 
-Toutes les fonctions de la 0.96 concernant les presets Generic, l'extraction d'images, les masques `*_Empty` et les Images disponibles restent incluses.
+Toutes les fonctions précédentes concernant la Mixed Reality, l'extraction d'images, les presets Generic, les masques `*_Empty`, DigitGrid et la fiabilité des matériaux restent incluses.
 
 ---
 
@@ -442,7 +522,7 @@ Cliquez sur le bouton **`?`** à côté de la liste des VR Rooms pour afficher u
 1. Lancez **VPX VR Injector**.
 2. Choisissez une **VR Room**.
 3. Glissez votre fichier `.vpx` dans la zone **TABLE VPX**, ou cliquez dessus pour le sélectionner.
-4. Personnalisez éventuellement les textures du cabinet.
+4. Personnalisez éventuellement les textures du cabinet, réutilisez les images extraites de la table source ou utilisez **Générer un artwork avec Gemini** pour préparer un nouvel artwork.
 5. Laissez **Dimensions auto** activé dans la majorité des cas.
 6. Ajustez si nécessaire les valeurs **Generic**.
 7. Cliquez sur **Injecter VR**.
@@ -482,7 +562,7 @@ Les réglages **Generic** permettent d'apporter une correction manuelle après l
 
 #### Position
 
-- **Décalage X** : déplace la VR Room vers la gauche ou la droite.
+- **Décalage X** : déplace la VR Room vers la gauche ou la droite. Avec le repère centré actuel, **`X = 0` correspond au centre horizontal** ; les changements de Width sont compensés afin que le cabinet reste centré tant que vous ne modifiez pas volontairement X.
 - **Décalage Y** : ajuste sa position verticale dans la Room.
 - **Décalage Z** : ajuste sa profondeur / sa position vers le joueur.
 
@@ -508,7 +588,7 @@ Vous pouvez également :
 
 Les presets Generic partagés utilisent l'extension `.vrippreset`.
 
-> Certains packs, comme **Old School**, utilisent une logique d'ancrage spécifique afin que les pieds, rails et autres pièces indépendantes suivent correctement le cabinet pendant les changements de largeur ou de longueur.
+> Certains packs, comme **Old School**, utilisent une logique d'ancrage spécifique afin que les pieds, rails et autres pièces indépendantes suivent correctement le cabinet pendant les changements de largeur ou de longueur. Les valeurs Width / Length de Old School sont des **ajustements proportionnels** : par exemple `+10 ≈ 110 %`, `+50 ≈ 150 %`, `+100 ≈ 200 %`. Des valeurs très élevées peuvent donc provoquer de très grands changements de géométrie.
 
 ---
 
@@ -579,12 +659,14 @@ Il prend notamment en charge :
 - miroir horizontal ;
 - réorganisation des calques avec les boutons ou par glisser-déposer ;
 - **duplication du calque sélectionné** ;
+- **Coller une image** / `Ctrl+V` pour ajouter une image du presse-papiers Windows comme nouveau calque ;
 - **Dupliquer à l'opposé** pour créer/mettre à jour automatiquement une copie miroir placée symétriquement ;
 - boutons Windows natifs réduire / agrandir / restaurer dans la fenêtre d'édition ;
 - import du template de base ;
 - import du masque par défaut lorsqu'un fichier `*_Empty` est fourni par le pack ;
 - réinitialisation d'un calque ;
-- bouton **Images disponibles** permettant de parcourir les images extraites de la table VPX source sans quitter l'éditeur.
+- bouton **Images disponibles** permettant de parcourir les images extraites de la table VPX source sans quitter l'éditeur ;
+- accès au même assistant **Générer un artwork avec Gemini** que celui de la fenêtre principale.
 
 #### Gestion intelligente des masques `*_Empty`
 
@@ -601,7 +683,83 @@ Les fichiers terminant par **`_Empty`** servent donc de masques/templates de tra
 
 ---
 
-### 8. Presets d'images
+### 8. Générer un artwork avec Gemini — nouveauté 1.1
+
+La version 1.1 ajoute un assistant permettant de préparer des artworks avec **Gemini Web**, sans intégrer directement une API Gemini payante dans VPX VR Injector.
+
+#### Depuis la fenêtre principale
+
+Après avoir chargé une table VPX, cliquez sur **Générer un artwork avec Gemini**.
+
+L'assistant permet de :
+
+1. sélectionner une ou plusieurs images extraites de la table source ;
+2. prévisualiser les images de référence disponibles ;
+3. choisir le slot d'artwork à générer ;
+4. ajouter éventuellement des instructions supplémentaires ;
+5. relire ou modifier le prompt Gemini complet généré automatiquement.
+
+Les cibles Gemini disponibles dépendent du pack VR sélectionné et des templates de masque présents. Elles peuvent inclure :
+
+- Cabinet ;
+- Backbox ;
+- Backglass ;
+- Mur VR gauche ;
+- Mur VR droit ;
+- Sol ;
+- Plafond.
+
+#### Templates à masque vert
+
+VPX VR Injector associe automatiquement le pack / slot choisi au **template à masque vert** correspondant.
+
+Le prompt généré indique à Gemini que :
+
+- **seuls les pixels verts sont modifiables** ;
+- tous les pixels verts doivent être remplacés par un artwork final ;
+- tous les pixels non verts, y compris les découpes internes et éléments matériels protégés, doivent rester inchangés ;
+- aucun artwork généré ne doit dépasser hors du masque vert.
+
+Le prompt Cabinet ajoute des règles particulières concernant :
+
+- le miroir exact entre les side arts gauche / droit ;
+- leur **orientation tournée à 90°** dans le template à plat ;
+- la conservation des éléments protégés comme le bouton Start rouge et les découpes internes lorsqu'ils sont présents dans le template ;
+- le remplissage complet des zones vertes séparées, coins et petites bandes du masque.
+
+#### Dossier temporaire Gemini
+
+Lorsque vous continuez, VPX VR Injector crée un dossier temporaire contenant :
+
+```text
+1_reference_....png
+2_reference_....png
+...
+N_TEMPLATE_<slot>.jpg
+gemini_prompt.txt
+```
+
+Le nombre exact d'images de référence dépend de votre sélection.
+
+Le logiciel :
+
+1. copie le prompt généré dans le presse-papiers ;
+2. ouvre le dossier temporaire ;
+3. ouvre Gemini Web ;
+4. tente de remettre Gemini au premier plan sous Windows.
+
+**Glissez dans Gemini toutes les images de référence préparées ainsi que le template présent dans le dossier temporaire, puis collez le prompt généré.**
+
+> Ce workflow utilise Gemini Web. VPX VR Injector n'envoie pas les images via une API Gemini payante et ne nécessite pas son propre serveur IA. La disponibilité et les limites d'utilisation dépendent donc du compte Gemini / service Web de l'utilisateur.
+
+> La génération d'image par IA n'est pas déterministe au pixel près. Le prompt demande très fortement le respect du masque et le remplissage complet du vert, mais vérifiez toujours visuellement la texture générée avant de l'utiliser dans VPX VR Injector.
+
+#### Réimporter l'image générée dans l'éditeur
+
+Copiez l'image générée, revenez dans l'éditeur intégré puis utilisez **Coller une image** ou appuyez sur **`Ctrl+V`**. L'image du presse-papiers est ajoutée comme nouveau calque, ce qui accélère fortement le workflow Gemini → éditeur.
+
+
+### 9. Presets d'images
 
 Les **Presets Images** permettent de sauvegarder une configuration d'artwork et de la réutiliser plus tard.
 
@@ -615,7 +773,7 @@ Les presets sont associés au pack concerné.
 ---
 
 
-### 9. Sphère 360° Mixed Reality — nouveauté 0.97
+### 10. Sphère 360° Mixed Reality
 
 La version 0.97 permet d'injecter en option une **sphère 360° pour la Mixed Reality** en même temps que la VR Room sélectionnée.
 
@@ -641,7 +799,7 @@ Le cabinet, le backbox, le DMD, les rails, les pieds et les autres éléments du
 
 ---
 
-### 10. Fiabilité de l'injection des matériaux — nouveauté 0.97
+### 11. Fiabilité de l'injection des matériaux
 
 Le système d'injection des matériaux a été adapté pour mieux correspondre au stockage actuel des matériaux dans VPX.
 
@@ -657,7 +815,7 @@ Le pack Bally a également été reconstruit depuis une nouvelle VR Room de réf
 
 ---
 
-### 11. DMD DigitGrid / Flashers — nouveauté 0.95
+### 12. DMD DigitGrid / Flashers
 
 Certaines tables n'utilisent pas un DMD classique piloté par VPinMAME. Leur affichage est construit directement dans VPX à partir d'objets **Flasher**, souvent nommés :
 
@@ -688,7 +846,7 @@ Après injection, une popup indique que ce type de DMD a été détecté et repo
 
 ---
 
-### 12. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
+### 13. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
 
 Pour les **tables EM**, et plus généralement pour les tables dont le score ou le DMD est intégré au backglass, il faut conserver le fichier **DirectB2S** correspondant dans le même dossier que la table VR générée.
 
@@ -712,7 +870,7 @@ En pratique, après la génération de la table VR, faites une copie du fichier 
 
 ---
 
-### 13. Aperçu des packs
+### 14. Aperçu des packs
 
 Le bouton **`?`** situé à côté du choix de la VR Room ouvre l'image d'aperçu du pack.
 
@@ -726,7 +884,7 @@ Le nom de l'image correspond au nom interne du pack.
 
 ---
 
-### 14. Langue et interface
+### 15. Langue et interface
 
 L'application possède une interface **Français / English**.
 
@@ -738,11 +896,11 @@ Le menu **Affichage** permet également de :
 - augmenter la taille de police ;
 - revenir à la taille par défaut.
 
-En 0.97, la zone de réglages à droite est scrollable, le bouton **Injecter VR** reste fixe et toujours visible en bas, et le panneau **LOG** est plus compact.
+Dans la version actuelle, la zone de réglages à droite est scrollable, le bouton **Injecter VR** reste fixe et toujours visible en bas, et le panneau **LOG** est plus compact.
 
 ---
 
-### 15. Mise à jour
+### 16. Mise à jour
 
 Le menu **Aide → Vérifier les mises à jour** vérifie la dernière release disponible sur le dépôt GitHub officiel.
 
@@ -750,7 +908,7 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 
 ---
 
-### 16. Conseils
+### 17. Conseils
 
 - Gardez **Sauvegarde originale** activé pendant vos tests.
 - Testez la table générée dans VPX avant de supprimer votre fichier source.
