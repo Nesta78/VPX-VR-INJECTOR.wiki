@@ -1,6 +1,6 @@
 # VPX VR Injector — Wiki
 
-> **Current documentation target:** VPX VR Injector v1.1
+> **Current documentation target:** VPX VR Injector
 > VPX VR Injector adds a ready-to-use VR Room to an existing Visual Pinball X (`.vpx`) table, with automatic scaling, customizable cabinet artwork, presets, and special handling for some non-standard DMDs.
 
 ---
