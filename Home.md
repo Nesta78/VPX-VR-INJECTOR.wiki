@@ -1,6 +1,6 @@
 # VPX VR Injector — Wiki
 
-> **Current documentation target:** VPX VR Injector
+> **Current documentation target:** VPX VR Injector 1.5
 > VPX VR Injector adds a ready-to-use VR Room to an existing Visual Pinball X (`.vpx`) table, with automatic scaling, customizable cabinet artwork, presets, and special handling for some non-standard DMDs.
 
 ---
@@ -17,7 +17,7 @@ The application injects the elements provided by the selected VR pack: cabinet, 
 
 The goal is to quickly convert a standard VPX table into a VR-ready table without rebuilding the entire cabinet manually in VPX Editor.
 
-#### Version 1.2 and 1.3 highlights
+#### Version 1.2 → 1.5 highlights
 
 Version **1.2** improves the general workflow:
 
@@ -33,6 +33,23 @@ Version **1.3** adds two major tools:
 - an integrated **3D VR Room Preview** using the selected pack's real VPX meshes, transforms, UV mapping and current GUI textures;
 - **🧹 VR Cleanup**, which lists source-table objects, prioritizes names containing `Rail` / `Rails`, and lets selected objects be made invisible only in the generated VR table;
 - **Original backup is now disabled by default**, while remaining available as an option.
+
+Version **1.4** adds the automatic portable updater:
+
+- automatic update checks at startup;
+- GitHub Release download and validation;
+- separate updater executable;
+- safe portable replacement with rollback and relaunch.
+
+Version **1.5** expands the artwork and VR workflow:
+
+- **Gemini Artwork Studio** for multiple artwork slots in one session;
+- same-conversation Gemini workflow with manual prompt paste and prepared image bundles;
+- direct import of downloaded HD Gemini results;
+- automatic `*_Empty` mask placement after Gemini import;
+- context-aware target selection when Gemini is launched from the editor;
+- **inline crop directly inside the texture editor**, preserving the visible size and position of the cropped area;
+- **progressive VR plunger animation** for `PinCab_Shooter`.
 
 All previous Gemini, Mixed Reality, source-image extraction, Generic preset, `*_Empty` mask, DigitGrid and material-reliability features remain included.
 
@@ -65,7 +82,7 @@ Click the **`?`** button next to the VR Room selector to display a preview of th
 1. Start **VPX VR Injector**.
 2. Select a **VR Room**.
 3. Drag your `.vpx` file onto the **TABLE VPX** area, or click it to browse for a file.
-4. Optionally customize the cabinet textures, reuse extracted source-table images, or use **Generate artwork with Gemini** to prepare new artwork.
+4. Optionally customize the cabinet textures, reuse extracted source-table images, crop layers directly in the editor, or use **Generate artwork with Gemini / Gemini Artwork Studio** to prepare new artwork.
 5. Keep **Auto dimensions** enabled in most cases.
 6. Adjust the **Generic** values if necessary.
 7. Optionally open **🧹 VR Cleanup** and select source-table objects that should be hidden in VR.
@@ -218,7 +235,8 @@ It supports, among other features:
 - importing the default mask when the pack provides a `*_Empty` file;
 - resetting a layer;
 - opening **Available Images** to browse the images extracted from the source VPX table without leaving the editor;
-- opening the same **Generate artwork with Gemini** assistant available from the main window.
+- opening the same **Generate artwork with Gemini** assistant available from the main window;
+- **inline Crop** mode directly on the editor canvas, with a movable/resizable crop rectangle, Apply / Cancel / Reset controls, `Enter` to validate and `Esc` to cancel. Applying the crop preserves the cropped area's visible size and position instead of scaling it back to the previous layer bounds.
 
 #### Smart `*_Empty` mask workflow
 
@@ -310,7 +328,52 @@ The application then:
 
 #### Returning the generated image to the editor
 
-Copy the generated image, return to the built-in texture editor and use **Paste Image** or press **`Ctrl+V`**. The clipboard image is imported as a new layer, making the Gemini → editor workflow much faster.
+For the classic single-slot workflow, clipboard paste with **Paste Image** / `Ctrl+V` remains available. For the 1.5 Artwork Studio workflow, downloading the Gemini result in HD and using **Import generated HD image** is recommended so the full-resolution file is applied directly to the correct slot.
+
+
+
+#### Gemini Artwork Studio — new in 1.5
+
+The Gemini preparation window now includes **Generate multiple artworks with Gemini**, which opens the multi-slot Artwork Studio without adding another button to the application's main window.
+
+The Studio lets you:
+
+1. select the reference images once;
+2. choose several target slots;
+3. prepare a queue of slot-specific prompts and templates;
+4. keep working in the **same Gemini conversation** so the reference context is reused;
+5. import each downloaded HD result directly into its matching VPX VR Injector slot.
+
+By default, the Studio selects:
+
+- Cabinet;
+- Backbox;
+- Backglass.
+
+The following remain unchecked by default and can be enabled when needed:
+
+- Left VR Wall;
+- Right VR Wall;
+- Floor;
+- Roof.
+
+For the current slot, the main action:
+
+**Copy prompt and open Gemini image bundle**
+
+copies the prompt to the Windows clipboard and opens the prepared image folder. On the first slot Gemini Web is opened; for following slots, VPX VR Injector keeps the workflow centered on the same conversation instead of intentionally starting a new one.
+
+> **Important:** stay in the same Gemini conversation for the complete Studio session. Paste the prompt manually, then drag and drop the images from the prepared folder. Automatic prompt pasting is intentionally disabled because manual paste is more reliable.
+
+After generation, download the image from Gemini at full resolution and use **Import generated HD image**. The Studio assigns it to the current slot and marks that slot as imported.
+
+When the selected slot has a matching `*_Empty` mask, importing the Gemini result automatically opens/prepares the texture editor with:
+
+1. the generated image as the lower artwork layer;
+2. the `*_Empty` mask above it;
+3. focus on the generated artwork layer for immediate positioning or scaling.
+
+When Gemini is launched from the texture editor, the slot currently being edited is automatically selected in the Gemini dialog.
 
 
 ### 9. Integrated 3D VR Room Preview — new in 1.3
@@ -395,7 +458,17 @@ Objects for which visibility cannot safely be modified can still be listed but a
 
 ---
 
-### 11. Image presets
+
+### 11. Progressive VR plunger animation — new in 1.5
+
+VPX VR Injector now adds a progressive animation to the injected **`PinCab_Shooter`**.
+
+The animation is relative to the shooter's final injected position, so it remains compatible with the selected pack and the VR Room's calculated / customized position.
+
+The feature is injected automatically and does not require a checkbox.
+
+
+### 12. Image presets
 
 **Image Presets** let you save an artwork configuration and reuse it later.
 
@@ -409,7 +482,7 @@ Presets are associated with the relevant VR pack.
 ---
 
 
-### 12. Mixed Reality 360° sphere
+### 13. Mixed Reality 360° sphere
 
 Version 0.97 can optionally inject a **360° sphere for Mixed Reality** together with the selected VR Room.
 
@@ -435,7 +508,7 @@ The cabinet, backbox, DMD, rails, legs and other pinball hardware remain visible
 
 ---
 
-### 13. Material injection reliability
+### 14. Material injection reliability
 
 The material injector was updated to better match current VPX material storage.
 
@@ -451,7 +524,7 @@ The Bally pack was also refreshed from a new reference VR Room. Its updated temp
 
 ---
 
-### 14. DigitGrid / Flasher DMD
+### 15. DigitGrid / Flasher DMD
 
 Some tables do not use a standard VPinMAME-driven DMD. Instead, their display is built directly in VPX using **Flasher** objects, commonly named:
 
@@ -482,7 +555,7 @@ After injection, a popup informs the user that a DigitGrid-type DMD was detected
 
 ---
 
-### 15. EM tables, integrated backglass displays and `.directb2s` files
+### 16. EM tables, integrated backglass displays and `.directb2s` files
 
 For **EM tables**, and more generally for tables whose score display or DMD is integrated into the backglass, the corresponding **DirectB2S** file must remain in the same folder as the generated VR table.
 
@@ -506,7 +579,7 @@ In practice, after generating the VR table, make a copy of the original `.direct
 
 ---
 
-### 16. Pack previews
+### 17. Pack previews
 
 The **`?`** button next to the VR Room selector opens the selected pack preview.
 
@@ -520,7 +593,7 @@ The image filename matches the internal pack name.
 
 ---
 
-### 17. Language and interface
+### 18. Language and interface
 
 The application supports **French and English**.
 
@@ -536,15 +609,24 @@ In the current version, the right-side settings area is scrollable, the **Inject
 
 ---
 
-### 18. Updates
+### 19. Updates
 
-Use **Help → Check for updates** to check the latest release available from the official GitHub repository.
+Since version 1.4, VPX VR Injector includes a **portable automatic updater**.
 
-When a newer release is available, the application displays the current version, the new version and a link to the download page.
+The application can check GitHub Releases automatically at startup. The manual **Help → Check for updates** command remains available.
+
+When an update is accepted:
+
+1. the ZIP is downloaded to a temporary update directory;
+2. the archive is validated before replacing the current installation;
+3. the separate updater waits for VPX VR Injector to close;
+4. the portable files are replaced while user data is preserved;
+5. if replacement fails, the previous installation can be restored;
+6. VPX VR Injector is relaunched automatically.
 
 ---
 
-### 19. Recommendations
+### 20. Recommendations
 
 - **Original backup is disabled by default in 1.3.** Enable it when you want VPX VR Injector to create an additional safety copy.
 - Test the generated table in VPX before deleting or replacing your source file.
@@ -558,6 +640,9 @@ When a newer release is available, the application displays the current version,
 - Use the generated table's **F12 → VR Environment** option to switch between the normal VR Room and Mixed Reality.
 - Use the **3D VR Room Preview** to check artwork orientation and placement before injection.
 - Open **🧹 VR Cleanup** when source-table rails or other desktop/cabinet objects conflict visually with the injected VR Room.
+- In Gemini Artwork Studio, keep all selected slots in the **same Gemini conversation**, paste the copied prompt manually and drag/drop the prepared images.
+- Prefer **Import generated HD image** over clipboard copy when using Gemini Studio so the full-resolution result is preserved.
+- Use the editor's **Crop** tool when only part of a source image is needed; the cropped region keeps its visible position and scale.
 
 ---
 
@@ -573,7 +658,7 @@ Le logiciel injecte dans la table les éléments du pack VR sélectionné : cabi
 
 L'objectif est de pouvoir transformer rapidement une table VPX classique en table VR, sans avoir à reconstruire manuellement toute la cabine dans VPX Editor.
 
-#### Principales nouveautés des versions 1.2 et 1.3
+#### Principales nouveautés des versions 1.2 → 1.5
 
 La version **1.2** améliore le workflow général :
 
@@ -589,6 +674,23 @@ La version **1.3** ajoute deux outils majeurs :
 - un **Aperçu 3D intégré de la VR Room** utilisant les vrais meshes, transformations, UV VPX et textures actuelles du pack sélectionné ;
 - **🧹 VR Cleanup**, qui liste les objets de la table source, met en priorité les noms contenant `Rail` / `Rails` et permet de rendre certains objets invisibles uniquement dans la table VR générée ;
 - **Sauvegarde originale est désormais désactivée par défaut**, tout en restant disponible en option.
+
+La version **1.4** ajoute le système de mise à jour automatique portable :
+
+- vérification automatique au démarrage ;
+- téléchargement et validation depuis les Releases GitHub ;
+- updater séparé ;
+- remplacement sécurisé de l'installation portable avec rollback et relance.
+
+La version **1.5** enrichit le workflow artwork et VR :
+
+- **Gemini Artwork Studio** pour plusieurs slots dans une seule session ;
+- utilisation de la même conversation Gemini, avec collage manuel du prompt et dossiers d'images préparés ;
+- import direct des résultats Gemini HD téléchargés ;
+- ajout automatique du masque `*_Empty` après import Gemini lorsqu'il existe ;
+- présélection automatique du slot lorsque Gemini est lancé depuis l'éditeur ;
+- **rognage directement dans l'éditeur**, en conservant la taille et la position visuelles de la zone croppée ;
+- **animation progressive du plunger VR** pour `PinCab_Shooter`.
 
 Toutes les fonctions précédentes Gemini, Mixed Reality, extraction d'images, presets Generic, masques `*_Empty`, DigitGrid et fiabilité des matériaux restent incluses.
 
@@ -621,7 +723,7 @@ Cliquez sur le bouton **`?`** à côté de la liste des VR Rooms pour afficher u
 1. Lancez **VPX VR Injector**.
 2. Choisissez une **VR Room**.
 3. Glissez votre fichier `.vpx` dans la zone **TABLE VPX**, ou cliquez dessus pour le sélectionner.
-4. Personnalisez éventuellement les textures du cabinet, réutilisez les images extraites de la table source ou utilisez **Générer un artwork avec Gemini** pour préparer un nouvel artwork.
+4. Personnalisez éventuellement les textures du cabinet, réutilisez les images extraites de la table source, rognez les calques directement dans l'éditeur ou utilisez **Générer un artwork avec Gemini / Gemini Artwork Studio** pour préparer de nouveaux artworks.
 5. Laissez **Dimensions auto** activé dans la majorité des cas.
 6. Ajustez si nécessaire les valeurs **Generic**.
 7. Ouvrez éventuellement **🧹 VR Cleanup** et sélectionnez les objets de la table source à masquer en VR.
@@ -774,7 +876,8 @@ Il prend notamment en charge :
 - import du masque par défaut lorsqu'un fichier `*_Empty` est fourni par le pack ;
 - réinitialisation d'un calque ;
 - bouton **Images disponibles** permettant de parcourir les images extraites de la table VPX source sans quitter l'éditeur ;
-- accès au même assistant **Générer un artwork avec Gemini** que celui de la fenêtre principale.
+- accès au même assistant **Générer un artwork avec Gemini** que celui de la fenêtre principale ;
+- mode **Rogner** directement sur le canvas de l'éditeur, avec rectangle déplaçable/redimensionnable, commandes Appliquer / Annuler / Reset, `Entrée` pour valider et `Échap` pour annuler. Après validation, la zone croppée conserve sa taille et sa position visuelles au lieu d'être réagrandie dans les anciennes limites du calque.
 
 #### Gestion intelligente des masques `*_Empty`
 
@@ -866,7 +969,52 @@ Le logiciel :
 
 #### Réimporter l'image générée dans l'éditeur
 
-Copiez l'image générée, revenez dans l'éditeur intégré puis utilisez **Coller une image** ou appuyez sur **`Ctrl+V`**. L'image du presse-papiers est ajoutée comme nouveau calque, ce qui accélère fortement le workflow Gemini → éditeur.
+Dans le workflow classique mono-slot, **Coller une image** / `Ctrl+V` reste disponible. Pour le Gemini Artwork Studio de la 1.5, il est recommandé de télécharger le résultat Gemini en HD puis d'utiliser **Importer l'image HD générée**, afin d'appliquer directement le fichier pleine résolution au bon slot.
+
+
+
+#### Gemini Artwork Studio — nouveauté 1.5
+
+La fenêtre de préparation Gemini contient désormais **Générer plusieurs artworks avec Gemini**, qui ouvre le Studio multi-slots sans ajouter de nouveau bouton dans la fenêtre principale de VPX VR Injector.
+
+Le Studio permet de :
+
+1. sélectionner les images de référence une seule fois ;
+2. choisir plusieurs slots cibles ;
+3. préparer une file de prompts et templates adaptés à chaque slot ;
+4. rester dans **la même conversation Gemini** afin de conserver le contexte des références ;
+5. importer chaque résultat HD téléchargé directement dans le bon slot de VPX VR Injector.
+
+Par défaut, le Studio sélectionne :
+
+- Cabinet ;
+- Backbox ;
+- Backglass.
+
+Les éléments suivants sont décochés par défaut et peuvent être activés si nécessaire :
+
+- Mur VR gauche ;
+- Mur VR droit ;
+- Sol ;
+- Plafond.
+
+Pour le slot courant, l'action principale :
+
+**Copier le prompt et ouvrir les images pour Gemini**
+
+copie le prompt dans le presse-papiers Windows et ouvre le dossier d'images préparé. Au premier slot, Gemini Web est ouvert ; pour les suivants, VPX VR Injector conserve le workflow dans la même conversation au lieu d'en démarrer volontairement une nouvelle.
+
+> **Important :** restez dans la même conversation Gemini pendant toute la session Studio. Collez manuellement le prompt, puis glissez-déposez les images du dossier préparé. Le collage automatique du prompt est volontairement désactivé car le collage manuel est plus fiable.
+
+Après génération, téléchargez l'image depuis Gemini en pleine résolution puis utilisez **Importer l'image HD générée**. Le Studio l'affecte au slot courant et marque ce slot comme importé.
+
+Lorsqu'un masque `*_Empty` correspondant existe, l'import du résultat Gemini prépare automatiquement l'éditeur de textures avec :
+
+1. l'image générée comme calque artwork inférieur ;
+2. le masque `*_Empty` au-dessus ;
+3. le focus sur l'artwork généré afin de pouvoir immédiatement le déplacer ou le redimensionner.
+
+Lorsque Gemini est lancé depuis l'éditeur de textures, le slot actuellement édité est automatiquement sélectionné dans la fenêtre Gemini.
 
 
 ### 9. Aperçu 3D intégré de la VR Room — nouveauté 1.3
@@ -951,7 +1099,18 @@ Les objets dont la visibilité ne peut pas être modifiée de façon sûre peuve
 
 ---
 
-### 11. Presets d'images
+
+### 11. Animation progressive du plunger VR — nouveauté 1.5
+
+VPX VR Injector ajoute désormais une animation progressive au **`PinCab_Shooter`** injecté.
+
+
+L'animation est relative à la position finale du shooter injecté, afin de rester compatible avec le pack choisi et la position calculée / personnalisée de la VR Room.
+
+La fonction est injectée automatiquement et ne nécessite aucune case à cocher.
+
+
+### 12. Presets d'images
 
 Les **Presets Images** permettent de sauvegarder une configuration d'artwork et de la réutiliser plus tard.
 
@@ -965,7 +1124,7 @@ Les presets sont associés au pack concerné.
 ---
 
 
-### 12. Sphère 360° Mixed Reality
+### 13. Sphère 360° Mixed Reality
 
 La version 0.97 permet d'injecter en option une **sphère 360° pour la Mixed Reality** en même temps que la VR Room sélectionnée.
 
@@ -991,7 +1150,7 @@ Le cabinet, le backbox, le DMD, les rails, les pieds et les autres éléments du
 
 ---
 
-### 13. Fiabilité de l'injection des matériaux
+### 14. Fiabilité de l'injection des matériaux
 
 Le système d'injection des matériaux a été adapté pour mieux correspondre au stockage actuel des matériaux dans VPX.
 
@@ -1007,7 +1166,7 @@ Le pack Bally a également été reconstruit depuis une nouvelle VR Room de réf
 
 ---
 
-### 14. DMD DigitGrid / Flashers
+### 15. DMD DigitGrid / Flashers
 
 Certaines tables n'utilisent pas un DMD classique piloté par VPinMAME. Leur affichage est construit directement dans VPX à partir d'objets **Flasher**, souvent nommés :
 
@@ -1038,7 +1197,7 @@ Après injection, une popup indique que ce type de DMD a été détecté et repo
 
 ---
 
-### 15. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
+### 16. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
 
 Pour les **tables EM**, et plus généralement pour les tables dont le score ou le DMD est intégré au backglass, il faut conserver le fichier **DirectB2S** correspondant dans le même dossier que la table VR générée.
 
@@ -1062,7 +1221,7 @@ En pratique, après la génération de la table VR, faites une copie du fichier 
 
 ---
 
-### 16. Aperçu des packs
+### 17. Aperçu des packs
 
 Le bouton **`?`** situé à côté du choix de la VR Room ouvre l'image d'aperçu du pack.
 
@@ -1076,7 +1235,7 @@ Le nom de l'image correspond au nom interne du pack.
 
 ---
 
-### 17. Langue et interface
+### 18. Langue et interface
 
 L'application possède une interface **Français / English**.
 
@@ -1092,15 +1251,24 @@ Dans la version actuelle, la zone de réglages à droite est scrollable, le bout
 
 ---
 
-### 18. Mise à jour
+### 19. Mise à jour
 
-Le menu **Aide → Vérifier les mises à jour** vérifie la dernière release disponible sur le dépôt GitHub officiel.
+Depuis la version 1.4, VPX VR Injector intègre un **système de mise à jour automatique portable**.
 
-Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actuelle, la nouvelle version et un accès à la page de téléchargement.
+Le logiciel peut vérifier automatiquement les Releases GitHub au démarrage. La commande manuelle **Aide → Vérifier les mises à jour** reste disponible.
+
+Lorsqu'une mise à jour est acceptée :
+
+1. le ZIP est téléchargé dans un dossier temporaire ;
+2. l'archive est validée avant toute modification de l'installation actuelle ;
+3. l'updater séparé attend la fermeture de VPX VR Injector ;
+4. les fichiers portables sont remplacés tout en conservant les données utilisateur ;
+5. si le remplacement échoue, l'installation précédente peut être restaurée ;
+6. VPX VR Injector est relancé automatiquement.
 
 ---
 
-### 19. Conseils
+### 20. Conseils
 
 - **Sauvegarde originale est désactivée par défaut en 1.3.** Activez-la lorsque vous souhaitez que VPX VR Injector crée une copie de sécurité supplémentaire.
 - Testez la table générée dans VPX avant de supprimer votre fichier source.
@@ -1114,6 +1282,9 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 - Utilisez **F12 → VR Environment** dans la table générée pour basculer entre la VR Room normale et la Mixed Reality.
 - Utilisez l'**Aperçu 3D de la VR Room** pour vérifier l'orientation et le placement des artworks avant l'injection.
 - Ouvrez **🧹 VR Cleanup** lorsque des rails ou autres objets desktop/cabinet de la table source entrent visuellement en conflit avec la VR Room injectée.
+- Dans Gemini Artwork Studio, conservez tous les slots sélectionnés dans **la même conversation Gemini**, collez manuellement le prompt copié puis glissez-déposez les images préparées.
+- Préférez **Importer l'image HD générée** à la copie via presse-papiers dans Gemini Studio afin de conserver le résultat en pleine résolution.
+- Utilisez l'outil **Rogner** de l'éditeur lorsqu'une seule partie d'une image source est nécessaire ; la zone croppée conserve sa position et son échelle visuelles.
 
 ---
 
