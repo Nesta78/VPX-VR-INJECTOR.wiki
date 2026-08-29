@@ -17,23 +17,25 @@ The application injects the elements provided by the selected VR pack: cabinet, 
 
 The goal is to quickly convert a standard VPX table into a VR-ready table without rebuilding the entire cabinet manually in VPX Editor.
 
-#### Version 1.1 highlights
+#### Version 1.2 and 1.3 highlights
 
-Version **1.1** adds a complete artwork-generation workflow around Gemini Web and improves Generic positioning and the texture editor:
+Version **1.2** improves the general workflow:
 
-- **Generate artwork with Gemini** from the main window;
-- select **multiple images extracted from the source VPX** as visual references;
-- choose a target slot and automatically use the matching **green-mask template** for the selected VR pack;
-- slot-specific prompts for **Cabinet, Backbox, Backglass, VR Walls, Floor and Roof**;
-- strict cabinet prompt rules for mirrored sides, **90° side-art orientation**, protected cutouts/hardware and full green-mask coverage;
-- automatic temporary Gemini folder with references, template and `gemini_prompt.txt`;
-- the prompt is copied to the clipboard and Gemini Web plus the temporary folder are opened for drag-and-drop;
-- **Paste Image / `Ctrl+V`** in the texture editor to add clipboard artwork as a new layer;
-- the texture editor exposes the **same Gemini artwork assistant** as the main window;
-- centered Generic X coordinates: **`X = 0` keeps the cabinet horizontally centered** when Width changes;
-- contextual **Old School Width / Length warning** because these dimensions are proportional.
+- choose the output filename and location with a **Save As** dialog;
+- automatic **180° handling for Left / Right Wall textures** between the GUI/editor and VPX injection;
+- smoother source-image extraction thanks to a **background worker thread**;
+- native maximize / restore controls in the Gemini preparation window;
+- a reminder that AI is useful, but original artwork from graphic artists remains preferable whenever available;
+- special thanks to **Speedygonzales** for testing and feedback.
 
-All previous Mixed Reality, source-image extraction, Generic preset, `*_Empty` mask, DigitGrid and material-reliability features remain included.
+Version **1.3** adds two major tools:
+
+- an integrated **3D VR Room Preview** using the selected pack's real VPX meshes, transforms, UV mapping and current GUI textures;
+- **🧹 VR Cleanup**, which lists source-table objects, prioritizes names containing `Rail` / `Rails`, and lets selected objects be made invisible only in the generated VR table;
+- **Original backup is now disabled by default**, while remaining available as an option.
+
+All previous Gemini, Mixed Reality, source-image extraction, Generic preset, `*_Empty` mask, DigitGrid and material-reliability features remain included.
+
 
 ---
 
@@ -66,19 +68,24 @@ Click the **`?`** button next to the VR Room selector to display a preview of th
 4. Optionally customize the cabinet textures, reuse extracted source-table images, or use **Generate artwork with Gemini** to prepare new artwork.
 5. Keep **Auto dimensions** enabled in most cases.
 6. Adjust the **Generic** values if necessary.
-7. Click **Inject VR**.
+7. Optionally open **🧹 VR Cleanup** and select source-table objects that should be hidden in VR.
+8. Optionally open the **3D VR Room Preview** to inspect the current pack, geometry and textures.
+9. Click **Inject VR**.
+10. Choose the destination folder and filename in the **Save As** dialog.
 
-The generated file is created next to the original table using the following suffix:
+A suggested filename uses the usual suffix:
 
 ```text
 TableName_VR.vpx
 ```
 
-If **Original backup** is enabled, a safety copy is also created:
+If **Original backup** is enabled, a safety copy can also be created:
 
 ```text
 TableName_BACKUP.vpx
 ```
+
+> Since version 1.3, **Original backup is disabled by default**. Enable it manually when you want an additional safety copy.
 
 ---
 
@@ -159,6 +166,8 @@ You can:
 - drag and drop an image directly onto a slot;
 - click **✏ Edit** when the built-in editor is available.
 
+> **Wall orientation (1.2):** Left / Right Wall textures are shown in their natural orientation in the GUI and editor. VPX VR Injector automatically applies the required 180° rotation to the copy used for injection, so the user does not need to rotate wall artwork manually.
+
 #### Source table images — new in 0.96
 
 When a VPX table is loaded, VPX VR Injector can extract usable images embedded in the source table.
@@ -182,6 +191,8 @@ Hover an image name to display a thumbnail preview.
 The **Use as...** action lets you send an extracted image directly to a compatible cabinet slot.
 
 > Extracted images are validated and normalized before use, which improves compatibility with unusual image data stored inside some VPX files.
+>
+> Since version 1.2, image decoding and thumbnail generation run in a **background worker thread**, keeping the GUI and loading animation responsive even on image-heavy tables.
 
 ---
 
@@ -294,13 +305,97 @@ The application then:
 > This workflow uses Gemini Web. VPX VR Injector does not send the images through a paid Gemini API and does not require its own AI server. Availability and usage limits are therefore determined by the user's Gemini account / web service.
 
 > AI image generation is not pixel-deterministic. The prompt strongly requests strict mask preservation and complete green coverage, but always visually verify the generated texture before importing it into VPX VR Injector.
+>
+> Since version 1.2, the Gemini preparation window supports native **minimize / maximize / restore** controls. The interface also reminds users that AI is useful for quick artwork creation, while original work from **graphic artists remains the preferred choice whenever available**.
 
 #### Returning the generated image to the editor
 
 Copy the generated image, return to the built-in texture editor and use **Paste Image** or press **`Ctrl+V`**. The clipboard image is imported as a new layer, making the Gemini → editor workflow much faster.
 
 
-### 9. Image presets
+### 9. Integrated 3D VR Room Preview — new in 1.3
+
+Version 1.3 adds an interactive **3D preview directly inside VPX VR Injector**, without launching Visual Pinball X.
+
+Unlike a generic cabinet mockup, the viewer reads the **actual VPX geometry stored in the selected VR pack**:
+
+- real primitive meshes;
+- object positions, scales and rotations;
+- VPX UV mapping;
+- the textures currently selected in the GUI.
+
+Depending on the selected pack, the preview can include:
+
+- Cabinet;
+- Backbox;
+- Backglass;
+- Left / Right Walls;
+- Floor;
+- Roof;
+- legs, rails, buttons, coin door and other pack hardware.
+
+#### Controls
+
+The viewer supports:
+
+- mouse drag to orbit around the Room;
+- mouse wheel to zoom;
+- preset **Front / Left / Right / Rear / Top / 3/4** views;
+- focus on the full VR Room, Cabinet or Backbox;
+- show / hide the Room or Cabinet;
+- Reset View.
+
+The default camera opens in a closer **left-side 3/4 view**.
+
+The renderer uses OpenGL with a real **depth buffer**, so surfaces correctly hide each other while the camera rotates. Texture mapping uses the VPX UV data from the pack. Small preview-only corrections are applied where necessary to reproduce the visible VPX result and avoid texture-atlas edge bleeding.
+
+The playfield placeholder surface is displayed in **black** in the preview for better readability. This does not modify the source texture or the injected table.
+
+> The 3D preview is intended to validate geometry, orientation and artwork placement. Lighting and materials are simplified and are not intended to reproduce VPX rendering pixel-for-pixel.
+
+---
+
+### 10. 🧹 VR Cleanup — new in 1.3
+
+**VR Cleanup** lets you inspect the objects already present in the source table before injection and choose objects that should become invisible in the generated VR version.
+
+This is especially useful for desktop / cabinet elements such as rails that can visually conflict with the injected VR cabinet.
+
+The dialog provides:
+
+- object name;
+- VPX object type;
+- current visibility state;
+- a **Hide in VR** checkbox;
+- search by object name or type.
+
+Objects whose names contain **`Rail` or `Rails`** are displayed first as suggestions. Use **Select suggestions** to select these likely cleanup candidates quickly.
+
+VR Cleanup does **not delete objects**. For selected compatible objects, VPX VR Injector changes their visibility to `False` in the generated VR table only.
+
+This preserves:
+
+- object names;
+- script references;
+- collections;
+- physics and other object data;
+- the original source table.
+
+VPX stores visibility using different fields depending on object type. VR Cleanup therefore handles the appropriate visibility field for supported types such as:
+
+- Ramp / Rubber;
+- Primitive / HitTarget;
+- Flasher;
+- Flipper / Trigger;
+- Gate;
+- Spinner;
+- and other supported GameItems.
+
+Objects for which visibility cannot safely be modified can still be listed but are marked as non-editable.
+
+---
+
+### 11. Image presets
 
 **Image Presets** let you save an artwork configuration and reuse it later.
 
@@ -314,7 +409,7 @@ Presets are associated with the relevant VR pack.
 ---
 
 
-### 10. Mixed Reality 360° sphere
+### 12. Mixed Reality 360° sphere
 
 Version 0.97 can optionally inject a **360° sphere for Mixed Reality** together with the selected VR Room.
 
@@ -340,7 +435,7 @@ The cabinet, backbox, DMD, rails, legs and other pinball hardware remain visible
 
 ---
 
-### 11. Material injection reliability
+### 13. Material injection reliability
 
 The material injector was updated to better match current VPX material storage.
 
@@ -356,7 +451,7 @@ The Bally pack was also refreshed from a new reference VR Room. Its updated temp
 
 ---
 
-### 12. DigitGrid / Flasher DMD
+### 14. DigitGrid / Flasher DMD
 
 Some tables do not use a standard VPinMAME-driven DMD. Instead, their display is built directly in VPX using **Flasher** objects, commonly named:
 
@@ -387,7 +482,7 @@ After injection, a popup informs the user that a DigitGrid-type DMD was detected
 
 ---
 
-### 13. EM tables, integrated backglass displays and `.directb2s` files
+### 15. EM tables, integrated backglass displays and `.directb2s` files
 
 For **EM tables**, and more generally for tables whose score display or DMD is integrated into the backglass, the corresponding **DirectB2S** file must remain in the same folder as the generated VR table.
 
@@ -411,7 +506,7 @@ In practice, after generating the VR table, make a copy of the original `.direct
 
 ---
 
-### 14. Pack previews
+### 16. Pack previews
 
 The **`?`** button next to the VR Room selector opens the selected pack preview.
 
@@ -425,7 +520,7 @@ The image filename matches the internal pack name.
 
 ---
 
-### 15. Language and interface
+### 17. Language and interface
 
 The application supports **French and English**.
 
@@ -441,7 +536,7 @@ In the current version, the right-side settings area is scrollable, the **Inject
 
 ---
 
-### 16. Updates
+### 18. Updates
 
 Use **Help → Check for updates** to check the latest release available from the official GitHub repository.
 
@@ -449,9 +544,9 @@ When a newer release is available, the application displays the current version,
 
 ---
 
-### 17. Recommendations
+### 19. Recommendations
 
-- Keep **Original backup** enabled while testing.
+- **Original backup is disabled by default in 1.3.** Enable it when you want VPX VR Injector to create an additional safety copy.
 - Test the generated table in VPX before deleting or replacing your source file.
 - Start with **Auto dimensions** enabled and all Generic values set to `0`.
 - Only use Width / Length / X / Y / Z corrections when a template needs additional adjustment.
@@ -461,6 +556,8 @@ When a newer release is available, the application displays the current version,
 - For EM tables or tables using an integrated backglass display, remember to copy/rename the `.directb2s` file so it exactly matches the generated `_VR.vpx` filename.
 - For Mixed Reality, start with the **Black** sphere on setups that support black-background removal; Green, Magenta and White remain available for other chroma-key workflows.
 - Use the generated table's **F12 → VR Environment** option to switch between the normal VR Room and Mixed Reality.
+- Use the **3D VR Room Preview** to check artwork orientation and placement before injection.
+- Open **🧹 VR Cleanup** when source-table rails or other desktop/cabinet objects conflict visually with the injected VR Room.
 
 ---
 
@@ -476,23 +573,25 @@ Le logiciel injecte dans la table les éléments du pack VR sélectionné : cabi
 
 L'objectif est de pouvoir transformer rapidement une table VPX classique en table VR, sans avoir à reconstruire manuellement toute la cabine dans VPX Editor.
 
-#### Principales nouveautés de la version 1.1
+#### Principales nouveautés des versions 1.2 et 1.3
 
-La version **1.1** ajoute un workflow complet de création d'artworks autour de Gemini Web et améliore les réglages Generic ainsi que l'éditeur de textures :
+La version **1.2** améliore le workflow général :
 
-- **Générer un artwork avec Gemini** depuis la fenêtre principale ;
-- sélection de **plusieurs images extraites de la table VPX source** comme références visuelles ;
-- choix du slot cible avec utilisation automatique du **template à masque vert** correspondant au pack VR sélectionné ;
-- prompts adaptés pour **Cabinet, Backbox, Backglass, murs VR, sol et plafond** ;
-- règles spécifiques au Cabinet pour les sides miroir, leur **orientation à 90°**, la protection des découpes/hardware et le remplissage complet du masque vert ;
-- création automatique d'un dossier temporaire Gemini contenant les références, le template et `gemini_prompt.txt` ;
-- copie du prompt dans le presse-papiers et ouverture de Gemini Web + du dossier temporaire pour le glisser-déposer ;
-- **Coller une image / `Ctrl+V`** dans l'éditeur pour ajouter une image du presse-papiers comme nouveau calque ;
-- accès au **même assistant Gemini** depuis l'éditeur que depuis la fenêtre principale ;
-- coordonnées Generic X centrées : **`X = 0` conserve le cabinet centré horizontalement** lorsque Width change ;
-- avertissement contextuel **Old School Width / Length**, car ces dimensions sont proportionnelles.
+- choix du nom et de l'emplacement du fichier généré via une boîte **Enregistrer sous** ;
+- gestion automatique de la rotation **180° des murs gauche / droit** entre le GUI/éditeur et l'injection VPX ;
+- extraction des images plus fluide grâce à un **worker en arrière-plan** ;
+- contrôles natifs agrandir / restaurer dans la fenêtre de préparation Gemini ;
+- rappel indiquant que l'IA est pratique, mais que le travail original des graphistes reste préférable lorsqu'il est disponible ;
+- remerciements spéciaux à **Speedygonzales** pour ses tests et retours.
 
-Toutes les fonctions précédentes concernant la Mixed Reality, l'extraction d'images, les presets Generic, les masques `*_Empty`, DigitGrid et la fiabilité des matériaux restent incluses.
+La version **1.3** ajoute deux outils majeurs :
+
+- un **Aperçu 3D intégré de la VR Room** utilisant les vrais meshes, transformations, UV VPX et textures actuelles du pack sélectionné ;
+- **🧹 VR Cleanup**, qui liste les objets de la table source, met en priorité les noms contenant `Rail` / `Rails` et permet de rendre certains objets invisibles uniquement dans la table VR générée ;
+- **Sauvegarde originale est désormais désactivée par défaut**, tout en restant disponible en option.
+
+Toutes les fonctions précédentes Gemini, Mixed Reality, extraction d'images, presets Generic, masques `*_Empty`, DigitGrid et fiabilité des matériaux restent incluses.
+
 
 ---
 
@@ -525,19 +624,24 @@ Cliquez sur le bouton **`?`** à côté de la liste des VR Rooms pour afficher u
 4. Personnalisez éventuellement les textures du cabinet, réutilisez les images extraites de la table source ou utilisez **Générer un artwork avec Gemini** pour préparer un nouvel artwork.
 5. Laissez **Dimensions auto** activé dans la majorité des cas.
 6. Ajustez si nécessaire les valeurs **Generic**.
-7. Cliquez sur **Injecter VR**.
+7. Ouvrez éventuellement **🧹 VR Cleanup** et sélectionnez les objets de la table source à masquer en VR.
+8. Ouvrez éventuellement l'**Aperçu 3D de la VR Room** pour vérifier le pack, la géométrie et les textures actuelles.
+9. Cliquez sur **Injecter VR**.
+10. Choisissez le dossier et le nom du fichier dans la boîte **Enregistrer sous**.
 
-Le fichier généré est créé à côté de la table originale avec le suffixe :
+Un nom suggéré utilise le suffixe habituel :
 
 ```text
 NomDeLaTable_VR.vpx
 ```
 
-Si **Sauvegarde originale** est activé, une copie de sécurité est également créée :
+Si **Sauvegarde originale** est activé, une copie de sécurité peut également être créée :
 
 ```text
 NomDeLaTable_BACKUP.vpx
 ```
+
+> Depuis la version 1.3, **Sauvegarde originale est désactivée par défaut**. Activez-la manuellement lorsque vous souhaitez une copie de sécurité supplémentaire.
 
 ---
 
@@ -618,6 +722,8 @@ Vous pouvez :
 - glisser-déposer une image directement sur une zone ;
 - cliquer sur **✏ Éditer** lorsqu'un éditeur est disponible.
 
+> **Orientation des murs (1.2) :** les textures Mur gauche / Mur droit sont affichées dans leur sens naturel dans le GUI et l'éditeur. VPX VR Injector applique automatiquement la rotation 180° nécessaire à la copie utilisée pour l'injection, sans demander à l'utilisateur de retourner manuellement son artwork.
+
 #### Images de la table source — nouveauté 0.96
 
 Lorsqu'une table VPX est chargée, VPX VR Injector peut extraire les images utilisables intégrées directement dans la table source.
@@ -641,6 +747,8 @@ Survolez le nom d'une image pour afficher son aperçu.
 L'action **Utiliser comme...** permet d'envoyer directement une image extraite vers un slot compatible du cabinet.
 
 > Les images extraites sont validées et normalisées avant leur utilisation, ce qui améliore la compatibilité avec certaines données d'image inhabituelles intégrées aux fichiers VPX.
+>
+> Depuis la version 1.2, le décodage des images et la création des miniatures sont exécutés dans un **worker en arrière-plan**, ce qui permet de conserver une interface et une animation de chargement fluides même sur les tables contenant beaucoup d'images.
 
 ---
 
@@ -753,13 +861,97 @@ Le logiciel :
 > Ce workflow utilise Gemini Web. VPX VR Injector n'envoie pas les images via une API Gemini payante et ne nécessite pas son propre serveur IA. La disponibilité et les limites d'utilisation dépendent donc du compte Gemini / service Web de l'utilisateur.
 
 > La génération d'image par IA n'est pas déterministe au pixel près. Le prompt demande très fortement le respect du masque et le remplissage complet du vert, mais vérifiez toujours visuellement la texture générée avant de l'utiliser dans VPX VR Injector.
+>
+> Depuis la version 1.2, la fenêtre de préparation Gemini possède les contrôles natifs **réduire / agrandir / restaurer**. L'interface rappelle également que l'IA est utile pour créer rapidement un artwork, mais que le travail original des **graphistes reste le choix privilégié lorsqu'il est disponible**.
 
 #### Réimporter l'image générée dans l'éditeur
 
 Copiez l'image générée, revenez dans l'éditeur intégré puis utilisez **Coller une image** ou appuyez sur **`Ctrl+V`**. L'image du presse-papiers est ajoutée comme nouveau calque, ce qui accélère fortement le workflow Gemini → éditeur.
 
 
-### 9. Presets d'images
+### 9. Aperçu 3D intégré de la VR Room — nouveauté 1.3
+
+La version 1.3 ajoute un **aperçu 3D interactif directement dans VPX VR Injector**, sans avoir besoin de lancer Visual Pinball X.
+
+Contrairement à une représentation générique du pincab, le viewer lit la **géométrie VPX réelle stockée dans le pack VR sélectionné** :
+
+- vrais meshes des primitives ;
+- positions, dimensions et rotations des objets ;
+- coordonnées UV VPX ;
+- textures actuellement sélectionnées dans le GUI.
+
+Selon le pack choisi, l'aperçu peut afficher :
+
+- Cabinet ;
+- Backbox ;
+- Backglass ;
+- murs gauche / droit ;
+- sol ;
+- plafond ;
+- pieds, rails, boutons, coindoor et autres éléments matériels du pack.
+
+#### Contrôles
+
+Le viewer permet :
+
+- rotation libre de la caméra à la souris ;
+- zoom avec la molette ;
+- vues prédéfinies **Avant / Gauche / Droite / Arrière / Dessus / 3/4** ;
+- focus sur la VR Room complète, le Cabinet ou le Backbox ;
+- affichage / masquage de la Room ou du Cabinet ;
+- réinitialisation de la vue.
+
+La caméra s'ouvre par défaut sur une vue **3/4 gauche rapprochée**.
+
+Le rendu utilise OpenGL avec un véritable **depth buffer**, ce qui gère correctement les occultations entre les différentes surfaces pendant les rotations. Les textures utilisent les coordonnées UV VPX du pack. De petites corrections propres à l'aperçu peuvent être appliquées lorsque nécessaire afin de reproduire la zone réellement visible dans VPX et d'éviter les débordements de bord d'atlas.
+
+La surface de remplacement du playfield est affichée **en noir** dans l'aperçu afin d'améliorer la lisibilité. Cela ne modifie ni la texture source ni la table injectée.
+
+> L'aperçu 3D sert principalement à valider la géométrie, l'orientation et le placement des artworks. L'éclairage et les matériaux sont simplifiés et ne cherchent pas à reproduire le rendu VPX au pixel près.
+
+---
+
+### 10. 🧹 VR Cleanup — nouveauté 1.3
+
+**VR Cleanup** permet d'inspecter les objets déjà présents dans la table source avant injection et de choisir ceux qui doivent devenir invisibles dans la version VR générée.
+
+Cette fonction est particulièrement utile pour certains éléments desktop / cabinet, notamment les rails, qui peuvent entrer visuellement en conflit avec le cabinet VR injecté.
+
+La fenêtre affiche :
+
+- le nom de l'objet ;
+- son type VPX ;
+- son état de visibilité actuel ;
+- une case **Masquer en VR** ;
+- une recherche par nom ou type.
+
+Les objets dont le nom contient **`Rail` ou `Rails`** sont affichés en priorité comme suggestions. Le bouton **Sélectionner les suggestions** permet de les cocher rapidement.
+
+VR Cleanup ne **supprime jamais les objets**. Pour les objets compatibles sélectionnés, VPX VR Injector passe simplement leur visibilité à `False` dans la table VR générée uniquement.
+
+Cela conserve :
+
+- le nom des objets ;
+- les références du script ;
+- les collections ;
+- la physique et les autres données de l'objet ;
+- la table source originale.
+
+VPX stocke la visibilité dans différents champs selon le type d'objet. VR Cleanup utilise donc le champ approprié pour les types pris en charge, notamment :
+
+- Ramp / Rubber ;
+- Primitive / HitTarget ;
+- Flasher ;
+- Flipper / Trigger ;
+- Gate ;
+- Spinner ;
+- et d'autres GameItems compatibles.
+
+Les objets dont la visibilité ne peut pas être modifiée de façon sûre peuvent malgré tout apparaître dans la liste, mais sont indiqués comme non modifiables.
+
+---
+
+### 11. Presets d'images
 
 Les **Presets Images** permettent de sauvegarder une configuration d'artwork et de la réutiliser plus tard.
 
@@ -773,7 +965,7 @@ Les presets sont associés au pack concerné.
 ---
 
 
-### 10. Sphère 360° Mixed Reality
+### 12. Sphère 360° Mixed Reality
 
 La version 0.97 permet d'injecter en option une **sphère 360° pour la Mixed Reality** en même temps que la VR Room sélectionnée.
 
@@ -799,7 +991,7 @@ Le cabinet, le backbox, le DMD, les rails, les pieds et les autres éléments du
 
 ---
 
-### 11. Fiabilité de l'injection des matériaux
+### 13. Fiabilité de l'injection des matériaux
 
 Le système d'injection des matériaux a été adapté pour mieux correspondre au stockage actuel des matériaux dans VPX.
 
@@ -815,7 +1007,7 @@ Le pack Bally a également été reconstruit depuis une nouvelle VR Room de réf
 
 ---
 
-### 12. DMD DigitGrid / Flashers
+### 14. DMD DigitGrid / Flashers
 
 Certaines tables n'utilisent pas un DMD classique piloté par VPinMAME. Leur affichage est construit directement dans VPX à partir d'objets **Flasher**, souvent nommés :
 
@@ -846,7 +1038,7 @@ Après injection, une popup indique que ce type de DMD a été détecté et repo
 
 ---
 
-### 13. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
+### 15. Tables EM, affichage intégré au backglass et fichiers `.directb2s`
 
 Pour les **tables EM**, et plus généralement pour les tables dont le score ou le DMD est intégré au backglass, il faut conserver le fichier **DirectB2S** correspondant dans le même dossier que la table VR générée.
 
@@ -870,7 +1062,7 @@ En pratique, après la génération de la table VR, faites une copie du fichier 
 
 ---
 
-### 14. Aperçu des packs
+### 16. Aperçu des packs
 
 Le bouton **`?`** situé à côté du choix de la VR Room ouvre l'image d'aperçu du pack.
 
@@ -884,7 +1076,7 @@ Le nom de l'image correspond au nom interne du pack.
 
 ---
 
-### 15. Langue et interface
+### 17. Langue et interface
 
 L'application possède une interface **Français / English**.
 
@@ -900,7 +1092,7 @@ Dans la version actuelle, la zone de réglages à droite est scrollable, le bout
 
 ---
 
-### 16. Mise à jour
+### 18. Mise à jour
 
 Le menu **Aide → Vérifier les mises à jour** vérifie la dernière release disponible sur le dépôt GitHub officiel.
 
@@ -908,9 +1100,9 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 
 ---
 
-### 17. Conseils
+### 19. Conseils
 
-- Gardez **Sauvegarde originale** activé pendant vos tests.
+- **Sauvegarde originale est désactivée par défaut en 1.3.** Activez-la lorsque vous souhaitez que VPX VR Injector crée une copie de sécurité supplémentaire.
 - Testez la table générée dans VPX avant de supprimer votre fichier source.
 - Commencez toujours avec **Dimensions auto** et des valeurs Generic à `0`.
 - N'utilisez les corrections Width / Length / X / Y / Z que si le template nécessite un ajustement supplémentaire.
@@ -920,6 +1112,8 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 - Pour les tables EM ou celles utilisant un affichage intégré au backglass, pensez à copier/renommer le fichier `.directb2s` afin qu'il corresponde exactement au nom du fichier `_VR.vpx` généré.
 - Pour la Mixed Reality, commencez par la sphère **Noire** sur les configurations permettant de supprimer le fond noir ; Vert, Magenta et Blanc restent disponibles pour les autres workflows de chroma-key.
 - Utilisez **F12 → VR Environment** dans la table générée pour basculer entre la VR Room normale et la Mixed Reality.
+- Utilisez l'**Aperçu 3D de la VR Room** pour vérifier l'orientation et le placement des artworks avant l'injection.
+- Ouvrez **🧹 VR Cleanup** lorsque des rails ou autres objets desktop/cabinet de la table source entrent visuellement en conflit avec la VR Room injectée.
 
 ---
 
@@ -928,4 +1122,5 @@ Lorsqu'une nouvelle version est disponible, le logiciel affiche la version actue
 ## Credits
 
 VR Room templates: **Sixtoe & Dardog**  
+Testing & feedback: **Speedygonzales**  
 Project repository: **Nesta78 / VPX-VR-INJECTOR**
