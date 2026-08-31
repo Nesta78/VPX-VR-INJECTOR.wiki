@@ -1,6 +1,6 @@
 # VPX VR Injector — User Guide / Wiki
 
-> **Documentation target: VPX VR Injector 2.0**
+> **Documentation target: VPX VR Injector 2.1**
 
 This Wiki is a practical guide to using VPX VR Injector. It focuses on **how the application works and how to use the main options and features**, rather than listing version-by-version changes.
 
