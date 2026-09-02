@@ -1,6 +1,6 @@
 # VPX VR Injector — User Guide / Wiki
 
-> **Documentation for VPX VR Injector 2.4**
+> **Documentation for VPX VR Injector 2.5**
 
 This Wiki explains **how VPX VR Injector works and how to use its options**. It is organized as a user guide, not as a version history.
 
@@ -34,18 +34,18 @@ No Python installation is required for the standalone build.
 1. Choose a **Cabinet Pack**.
 2. Choose **Standard** or **Deluxe** Room Style.
 3. Load the source `.vpx` table.
-4. Review any source-table warning and open **VR Cleanup** if useful.
-5. Keep **Auto dimensions** enabled for the first test.
-6. Adjust Generic values only if necessary.
-7. Adjust **DMD Custom** only for unusual layouts.
-8. Choose the cabinet **button color** if desired.
-9. Customize artwork slots.
-10. Inspect everything in the **3D Preview**.
-11. Optionally enable the **Mixed Reality sphere**.
-12. Click **Inject VR**.
-13. Choose the output filename and folder.
-14. Optionally launch the generated table automatically.
-
+4. Review any VPS VR-release results / Cabinet Pack suggestion.
+5. Review any source-table warning and open **VR Cleanup** if useful.
+6. Keep **Auto dimensions** enabled for the first test.
+7. Adjust Generic values only if necessary.
+8. Adjust **DMD Custom** only for unusual layouts.
+9. Choose the cabinet **button color** if desired.
+10. Customize artwork slots.
+11. Inspect everything in the **3D Preview**.
+12. Optionally enable the **Mixed Reality sphere**.
+13. Click **Inject VR**.
+14. Choose the output filename and folder.
+15. Optionally launch the generated table automatically.
 Suggested filename:
 
 ```text
@@ -123,13 +123,15 @@ The application analyzes the table and can:
 - detect DigitGrid / Flasher DMD layouts
 - expose GameItems to VR Cleanup
 - detect existing VR-related objects
-- detect possible cabinet conflicts whose names contain `Rail` or `Rails`
+- detect name-based Rail/Rails and Lockbar candidates
+- detect likely side-rail geometry on compatible Primitive, Ramp and Flasher objects
+- optionally query VPS for existing dedicated VR releases and a Cabinet Pack suggestion
 
-### Combined VR / Rail warning
+### Combined VR / cabinet-conflict warning
 
-If existing VR objects and/or Rail/Rails candidates are detected, VPX VR Injector shows **one combined warning**.
+If existing VR objects, strong Rail/Lockbar candidates or likely geometric rail candidates are detected, VPX VR Injector shows **one combined warning**.
 
-The message indicates which categories were detected and offers to open **VR Cleanup** immediately.
+The message indicates the detected categories and offers to open **VR Cleanup** immediately.
 
 The warning is not blocking. If you continue without opening VR Cleanup, normal injection remains available.
 
@@ -397,19 +399,99 @@ Lighting is simplified compared with VPX itself.
 
 **🧹 VR Cleanup** lists source-table GameItems with their name, type and visibility state.
 
-Objects containing **Rail** or **Rails** are prioritized as likely cleanup candidates.
+The priority system combines reliable name matches with cautious geometry analysis.
+
+### Strong name-based candidates
+
+Objects are prioritized when their name contains patterns such as:
+
+- `Rail` / `Rails`
+- `SideRail`
+- `Lockbar` / `Lock Bar`
+
+Lockbars are detected by name only. VPX VR Injector intentionally avoids trying to identify a lockbar from geometry because apron objects can have a similar shape.
+
+### Likely side rails from geometry
+
+For **Primitive, Ramp and Flasher** objects, VPX VR Injector can also flag a likely side rail when the object is:
+
+- long
+- thin
+- located close to a lateral edge of the playfield
+
+These candidates are only prioritized and clearly identified as probable geometry matches. They are **never hidden automatically**.
 
 Select **Hide in VR** only for objects you want invisible in the generated table.
 
 VR Cleanup does **not** delete objects from the source `.vpx`.
 
-## 21. Progressive VR plunger
+## 21. VPS integration
+
+VPX VR Injector can query the public **Virtual Pinball Spreadsheet (VPS)** database after loading a source table.
+
+The integration has two independent purposes:
+
+### Existing VR release check
+
+When the loaded source table can be matched confidently to a VPS table entry, VPX VR Injector checks the related VPX releases for dedicated VR versions.
+
+If one or more are available, a dedicated window displays all matching VR releases.
+
+Each result can include:
+
+- table thumbnail
+- title
+- manufacturer and year
+- release version
+- authors
+- VPS features such as VR, Fleep, nFozzy, Hybrid, Mixed Reality, etc.
+- match confidence
+- an individual **Open release** button
+
+Hover a thumbnail to enlarge it.
+
+The results window can be resized, minimized and maximized/restored.
+
+Choosing a VPS release never downloads or replaces anything automatically. You can always continue with VPX VR Injector.
+
+### Recommended Cabinet Pack
+
+When enough metadata is available, VPX VR Injector can suggest the closest available Cabinet Pack.
+
+The suggestion is based on the matched VPS table metadata such as manufacturer and year. It is never applied automatically: use **Use this pack** only when you want to accept it.
+
+Some historical generations do not have an exact dedicated VRI pack. In those cases, the application can suggest the closest available equivalent. For example, a Williams System 11 table can be offered **WPC Williams** as the closest available match.
+
+### VPS options
+
+Open **Settings > VPS** to control the two features independently:
+
+- **Check VPS for existing VR versions**
+- **Suggest a Cabinet Pack from VPS metadata**
+
+Both are enabled by default.
+
+### Performance and cache
+
+The VPS integration is designed not to rescan the complete online database every time a table is loaded.
+
+VPX VR Injector:
+
+- keeps a local VPS cache
+- builds a compact local index only when needed
+- keeps that index in memory during the current session
+- checks the VPS update timestamp periodically rather than on every table
+- caches release thumbnails
+
+If VPS or the Internet connection is unavailable, table loading and injection continue normally.
+
+## 22. Progressive VR plunger
 
 `PinCab_Shooter` follows a progressive pull/release animation.
 
 Its animation follows the final injected position and remains compatible with pack scaling and Generic adjustments.
 
-## 22. Mixed Reality sphere
+## 29. Mixed Reality sphere
 
 Enable **360° Mixed Reality Sphere** before injection to add the optional chroma-key sphere.
 
@@ -427,7 +509,7 @@ The generated table receives an **F12 VR Environment** switch:
 
 The selected Room Style is hidden when MR mode is active, while the cabinet remains available as intended.
 
-## 23. DigitGrid / Flasher DMD support
+## 29. DigitGrid / Flasher DMD support
 
 Some tables use VPX Flashers instead of a normal VPinMAME DMD.
 
@@ -443,7 +525,7 @@ digit003
 
 VPX VR Injector can detect this arrangement and reposition it onto the Cabinet Pack DMD area.
 
-## 24. EM tables and `.directb2s`
+## 29. EM tables and `.directb2s`
 
 For EM tables or tables whose display is integrated into the backglass, keep a matching DirectB2S file beside the generated VR table.
 
@@ -461,13 +543,13 @@ MyTable_VR.directb2s
 
 The `.directb2s` base filename must exactly match the generated `.vpx` base filename.
 
-## 25. Original backup
+## 29. Original backup
 
 **Original backup** creates an additional safety copy of the source table.
 
 It is disabled by default because the generated VR table is already saved separately through **Save As**.
 
-## 26. Automatic launch after injection
+## 29. Automatic launch after injection
 
 In **Settings > Automatic launch after injection**, you can configure the executable used to test a generated table after a successful injection.
 
@@ -481,7 +563,7 @@ When a VPinballX executable is selected and arguments are left empty, VPX VR Inj
 
 The table is launched only after injection succeeds.
 
-## 27. Automatic updates
+## 29. Automatic updates
 
 The portable updater can:
 
@@ -492,7 +574,7 @@ The portable updater can:
 - roll back if replacement fails
 - relaunch VPX VR Injector
 
-## 28. Language, themes and tutorials
+## 29. Language, themes and tutorials
 
 The interface supports:
 
@@ -506,7 +588,7 @@ The application includes:
 - **Quick Tour** — essential workflow
 - **Complete Tutorial** — detailed walkthrough of the main controls and features
 
-Both can be replayed from the **Help** menu.
+Both can be replayed from the **Help** menu. The Complete Tutorial also covers VPS VR-release detection, the VPS result browser, Cabinet Pack recommendations and the VPS settings.
 
 ---
 
@@ -538,18 +620,18 @@ Aucune installation Python n'est nécessaire pour la build autonome.
 1. Choisissez un **Cabinet Pack**.
 2. Choisissez la Room **Standard** ou **Deluxe**.
 3. Chargez la table `.vpx` source.
-4. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
-5. Gardez **Dimensions auto** activé pour le premier essai.
-6. Ajustez les valeurs Generic uniquement si nécessaire.
-7. Ajustez **DMD Custom** uniquement pour les cas atypiques.
-8. Choisissez éventuellement la **couleur des boutons**.
-9. Personnalisez les artworks.
-10. Contrôlez le résultat dans l'**Aperçu 3D**.
-11. Activez éventuellement la **sphère Mixed Reality**.
-12. Cliquez sur **Injecter VR**.
-13. Choisissez le nom et le dossier de destination.
-14. Lancez éventuellement automatiquement la table générée.
-
+4. Consultez les éventuels résultats VPS / la suggestion de Cabinet Pack.
+5. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
+6. Gardez **Dimensions auto** activé pour le premier essai.
+7. Ajustez les valeurs Generic uniquement si nécessaire.
+8. Ajustez **DMD Custom** uniquement pour les cas atypiques.
+9. Choisissez éventuellement la **couleur des boutons**.
+10. Personnalisez les artworks.
+11. Contrôlez le résultat dans l'**Aperçu 3D**.
+12. Activez éventuellement la **sphère Mixed Reality**.
+13. Cliquez sur **Injecter VR**.
+14. Choisissez le nom et le dossier de destination.
+15. Lancez éventuellement automatiquement la table générée.
 Nom suggéré :
 
 ```text
@@ -627,11 +709,13 @@ L'application analyse alors la table et peut :
 - détecter certains DMD DigitGrid / Flashers
 - exposer les GameItems à VR Cleanup
 - détecter des objets liés à une ancienne VR
-- détecter des conflits potentiels dont le nom contient `Rail` ou `Rails`
+- détecter les candidats Rail/Rails et Lockbar par leur nom
+- détecter les géométries ressemblant probablement à des rails latéraux sur certains Primitive, Ramp et Flasher
+- interroger éventuellement VPS pour les versions VR existantes et une suggestion de Cabinet Pack
 
-### Alerte combinée VR / Rails
+### Alerte combinée VR / conflits cabinet
 
-Si des objets VR existants et/ou des candidats Rail/Rails sont détectés, VPX VR Injector affiche **une seule alerte combinée**.
+Si des objets VR existants, des candidats Rail/Lockbar forts ou des rails probables détectés par géométrie sont trouvés, VPX VR Injector affiche **une seule alerte combinée**.
 
 Elle indique les catégories détectées et propose d'ouvrir immédiatement **VR Cleanup**.
 
@@ -901,19 +985,99 @@ L'éclairage reste simplifié par rapport à VPX.
 
 **🧹 VR Cleanup** liste les GameItems de la table source avec leur nom, type et état de visibilité.
 
-Les objets contenant **Rail** ou **Rails** sont remontés en priorité comme candidats probables au nettoyage.
+Le système de priorité combine des correspondances fiables par nom avec une analyse géométrique prudente.
+
+### Candidats forts par nom
+
+Les objets sont remontés en priorité lorsque leur nom contient notamment :
+
+- `Rail` / `Rails`
+- `SideRail`
+- `Lockbar` / `Lock Bar`
+
+Les Lockbars sont détectées uniquement par mot-clé. VPX VR Injector évite volontairement de les identifier par leur géométrie, car un apron peut avoir une forme similaire.
+
+### Rails latéraux probables par géométrie
+
+Pour les objets **Primitive, Ramp et Flasher**, VPX VR Injector peut également signaler un rail probable si l'objet est :
+
+- long
+- fin
+- proche d'un bord latéral du playfield
+
+Ces objets sont seulement remontés en priorité et identifiés comme correspondances géométriques probables. Ils ne sont **jamais masqués automatiquement**.
 
 Cochez **Masquer en VR** uniquement pour les objets que vous souhaitez rendre invisibles dans la table générée.
 
 VR Cleanup ne supprime rien de la table `.vpx` source.
 
-## 21. Animation progressive du plunger
+## 21. Intégration VPS
+
+VPX VR Injector peut interroger la base publique **Virtual Pinball Spreadsheet (VPS)** après le chargement d'une table source.
+
+L'intégration possède deux fonctions indépendantes.
+
+### Vérification des versions VR existantes
+
+Lorsque la table chargée peut être associée avec suffisamment de confiance à une entrée VPS, VPX VR Injector vérifie les releases VPX associées pour rechercher des versions VR dédiées.
+
+Si une ou plusieurs versions existent, une fenêtre dédiée affiche toutes les releases VR correspondantes.
+
+Chaque résultat peut afficher :
+
+- miniature de la table
+- titre
+- fabricant et année
+- version de la release
+- auteurs
+- features VPS telles que VR, Fleep, nFozzy, Hybrid, Mixed Reality, etc.
+- niveau de correspondance
+- bouton **Open release** individuel
+
+Survolez une miniature pour l'agrandir.
+
+La fenêtre des résultats peut être redimensionnée, réduite et agrandie/restaurée.
+
+L'ouverture d'une release VPS ne télécharge et ne remplace jamais automatiquement de fichier. Vous pouvez toujours continuer avec VPX VR Injector.
+
+### Cabinet Pack recommandé
+
+Lorsque les métadonnées sont suffisantes, VPX VR Injector peut suggérer le Cabinet Pack disponible le plus adapté.
+
+La suggestion repose notamment sur le fabricant et l'année de la table identifiée sur VPS. Elle n'est jamais appliquée automatiquement : utilisez **Use this pack** uniquement si vous souhaitez l'accepter.
+
+Certaines générations historiques ne disposent pas d'un pack VRI exact. Dans ce cas, le logiciel peut proposer l'équivalent disponible le plus proche. Par exemple, une table Williams System 11 peut recevoir **WPC Williams** comme suggestion.
+
+### Options VPS
+
+Ouvrez **Paramètres > VPS** pour gérer séparément les deux fonctions :
+
+- **Check VPS for existing VR versions**
+- **Suggest a Cabinet Pack from VPS metadata**
+
+Les deux options sont activées par défaut.
+
+### Performances et cache
+
+L'intégration VPS est conçue pour ne pas reparcourir toute la base en ligne à chaque chargement de table.
+
+VPX VR Injector :
+
+- conserve un cache VPS local
+- construit un index compact uniquement lorsque nécessaire
+- garde cet index en mémoire pendant la session
+- vérifie périodiquement la date de mise à jour VPS au lieu de le faire à chaque table
+- met également les miniatures de releases en cache
+
+Si VPS ou la connexion Internet est indisponible, le chargement et l'injection continuent normalement.
+
+## 22. Animation progressive du plunger
 
 `PinCab_Shooter` utilise une animation progressive de tirage/relâchement.
 
 L'animation suit la position finale injectée et reste compatible avec le scaling du pack et les réglages Generic.
 
-## 22. Sphère Mixed Reality
+## 29. Sphère Mixed Reality
 
 Activez **Sphère 360° Mixed Reality** avant l'injection pour ajouter la sphère chroma key optionnelle.
 
@@ -931,7 +1095,7 @@ La table générée reçoit un choix **F12 VR Environment** :
 
 La Room Style active est masquée lorsque le mode MR est activé, tandis que le cabinet reste disponible comme prévu.
 
-## 23. DMD DigitGrid / Flashers
+## 29. DMD DigitGrid / Flashers
 
 Certaines tables utilisent des Flashers VPX au lieu d'un DMD VPinMAME classique.
 
@@ -947,7 +1111,7 @@ digit003
 
 VPX VR Injector peut détecter cet ensemble et le repositionner sur la zone DMD du Cabinet Pack.
 
-## 24. Tables EM et `.directb2s`
+## 29. Tables EM et `.directb2s`
 
 Pour les tables EM ou celles dont l'affichage est intégré au backglass, conservez un fichier DirectB2S correspondant à côté de la table VR générée.
 
@@ -965,13 +1129,13 @@ MaTable_VR.directb2s
 
 Le nom de base du `.directb2s` doit correspondre exactement à celui du `.vpx` généré.
 
-## 25. Sauvegarde originale
+## 29. Sauvegarde originale
 
 **Sauvegarde originale** crée une copie de sécurité supplémentaire de la table source.
 
 Elle est désactivée par défaut, puisque la table VR générée est déjà enregistrée séparément via **Enregistrer sous**.
 
-## 26. Lancement automatique après injection
+## 29. Lancement automatique après injection
 
 Dans **Paramètres > Lancement automatique après injection**, vous pouvez choisir l'exécutable utilisé pour tester automatiquement une table après une injection réussie.
 
@@ -985,7 +1149,7 @@ Avec un exécutable VPinballX et des arguments laissés vides, VPX VR Injector p
 
 La table n'est lancée qu'après la réussite de l'injection.
 
-## 27. Mise à jour automatique
+## 29. Mise à jour automatique
 
 L'updater portable peut :
 
@@ -996,7 +1160,7 @@ L'updater portable peut :
 - restaurer la version précédente si nécessaire
 - relancer VPX VR Injector
 
-## 28. Langue, thèmes et tutoriels
+## 29. Langue, thèmes et tutoriels
 
 L'interface prend en charge :
 
@@ -1010,7 +1174,7 @@ Deux guides sont intégrés :
 - **Tour rapide** — workflow essentiel
 - **Tutoriel complet** — passage détaillé des principaux contrôles et fonctionnalités
 
-Les deux peuvent être relancés depuis le menu **Aide**.
+Les deux peuvent être relancés depuis le menu **Aide**. Le Tutoriel complet présente également la détection VPS des releases VR, la fenêtre de résultats, les recommandations de Cabinet Pack et les options VPS.
 
 ---
 
