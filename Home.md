@@ -1,6 +1,6 @@
 # VPX VR Injector — User Guide / Wiki
 
-> **Documentation for VPX VR Injector 2.5**
+> **Documentation for VPX VR Injector 2.6**
 
 This Wiki explains **how VPX VR Injector works and how to use its options**. It is organized as a user guide, not as a version history.
 
@@ -32,7 +32,7 @@ No Python installation is required for the standalone build.
 ## 3. Recommended workflow
 
 1. Choose a **Cabinet Pack**.
-2. Choose **Standard** or **Deluxe** Room Style.
+2. Choose **Standard**, **Deluxe** or **Ultra Minimal** Room Style.
 3. Load the source `.vpx` table.
 4. Review any VPS VR-release results / Cabinet Pack suggestion.
 5. Review any source-table warning and open **VR Cleanup** if useful.
@@ -78,6 +78,13 @@ A Cabinet Pack can define its own:
 - artwork slots
 - scaling and positioning rules
 
+
+### WPC cabinet materials
+
+The WPC Williams, WPC95 Williams and WPC95 Bally packs include the required cabinet materials directly so metallic cabinet parts do not depend on similarly named materials from the source table.
+
+This prevents missing-material magenta/pink rendering on affected rails and cabinet hardware.
+
 ## 5. Room Style
 
 The **Room Style** is independent from the Cabinet Pack.
@@ -110,6 +117,28 @@ You can still customize:
 - **Poster 1**
 - **Poster 2**
 - other compatible Cabinet Pack slots
+
+### Ultra Minimal
+
+**Ultra Minimal** is a cabinet-only Room Style for users who want the lightest possible VR environment.
+
+Only cabinet-related elements are injected:
+
+- cabinet and backbox geometry
+- backglass / DMD elements
+- cabinet artwork
+- cabinet buttons
+- plunger
+
+No Room geometry is injected:
+
+- no Left Wall
+- no Right Wall
+- no Floor
+- no Roof
+- no Deluxe posters
+
+The 3D Preview shows the cabinet against a black background, but this black background is only a preview representation and is not injected as Room geometry.
 
 ## 6. Loading a source VPX table
 
@@ -298,6 +327,8 @@ Available target slots always follow the active Cabinet Pack / Room Style.
 
 ## 15. Texture editor
 
+The editor uses a more compact responsive layout so controls remain usable on smaller screens whenever possible.
+
 The built-in editor supports:
 
 - multiple layers
@@ -308,6 +339,7 @@ The built-in editor supports:
 - horizontal mirror
 - layer ordering
 - layer duplication
+- per-layer **visibility toggle (eye button)**
 - reset
 - drag/drop reordering
 - clipboard paste
@@ -408,8 +440,9 @@ Objects are prioritized when their name contains patterns such as:
 - `Rail` / `Rails`
 - `SideRail`
 - `Lockbar` / `Lock Bar`
+- `Lockdownbar` / `Lockdown Bar`
 
-Lockbars are detected by name only. VPX VR Injector intentionally avoids trying to identify a lockbar from geometry because apron objects can have a similar shape.
+Lockbars and Lockdownbars are detected by name only. VPX VR Injector intentionally avoids trying to identify a lockbar from geometry because apron objects can have a similar shape.
 
 ### Likely side rails from geometry
 
@@ -420,6 +453,8 @@ For **Primitive, Ramp and Flasher** objects, VPX VR Injector can also flag a lik
 - located close to a lateral edge of the playfield
 
 These candidates are only prioritized and clearly identified as probable geometry matches. They are **never hidden automatically**.
+
+All suggested objects are automatically grouped at the top of the VR Cleanup list, before non-suggested GameItems.
 
 Select **Hide in VR** only for objects you want invisible in the generated table.
 
@@ -491,7 +526,7 @@ If VPS or the Internet connection is unavailable, table loading and injection co
 
 Its animation follows the final injected position and remains compatible with pack scaling and Generic adjustments.
 
-## 29. Mixed Reality sphere
+## 23. Mixed Reality sphere
 
 Enable **360° Mixed Reality Sphere** before injection to add the optional chroma-key sphere.
 
@@ -509,7 +544,7 @@ The generated table receives an **F12 VR Environment** switch:
 
 The selected Room Style is hidden when MR mode is active, while the cabinet remains available as intended.
 
-## 29. DigitGrid / Flasher DMD support
+## 24. DigitGrid / Flasher DMD support
 
 Some tables use VPX Flashers instead of a normal VPinMAME DMD.
 
@@ -525,7 +560,7 @@ digit003
 
 VPX VR Injector can detect this arrangement and reposition it onto the Cabinet Pack DMD area.
 
-## 29. EM tables and `.directb2s`
+## 25. EM tables and `.directb2s`
 
 For EM tables or tables whose display is integrated into the backglass, keep a matching DirectB2S file beside the generated VR table.
 
@@ -543,13 +578,13 @@ MyTable_VR.directb2s
 
 The `.directb2s` base filename must exactly match the generated `.vpx` base filename.
 
-## 29. Original backup
+## 26. Original backup
 
 **Original backup** creates an additional safety copy of the source table.
 
 It is disabled by default because the generated VR table is already saved separately through **Save As**.
 
-## 29. Automatic launch after injection
+## 27. Automatic launch after injection
 
 In **Settings > Automatic launch after injection**, you can configure the executable used to test a generated table after a successful injection.
 
@@ -563,7 +598,7 @@ When a VPinballX executable is selected and arguments are left empty, VPX VR Inj
 
 The table is launched only after injection succeeds.
 
-## 29. Automatic updates
+## 28. Automatic updates
 
 The portable updater can:
 
@@ -591,7 +626,6 @@ The application includes:
 Both can be replayed from the **Help** menu. The Complete Tutorial also covers VPS VR-release detection, the VPS result browser, Cabinet Pack recommendations and the VPS settings.
 
 ---
-
 # 🇫🇷 Français
 
 ## 1. À quoi sert VPX VR Injector ?
@@ -618,7 +652,7 @@ Aucune installation Python n'est nécessaire pour la build autonome.
 ## 3. Workflow recommandé
 
 1. Choisissez un **Cabinet Pack**.
-2. Choisissez la Room **Standard** ou **Deluxe**.
+2. Choisissez la Room **Standard**, **Deluxe** ou **Ultra Minimal**.
 3. Chargez la table `.vpx` source.
 4. Consultez les éventuels résultats VPS / la suggestion de Cabinet Pack.
 5. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
@@ -664,6 +698,20 @@ Chaque Cabinet Pack peut définir sa propre :
 - liste de slots d'artwork
 - logique de redimensionnement et de positionnement
 
+
+### WPC cabinet materials
+
+The WPC Williams, WPC95 Williams and WPC95 Bally packs include the required cabinet materials directly so metallic cabinet parts do not depend on similarly named materials from the source table.
+
+This prevents missing-material magenta/pink rendering on affected rails and cabinet hardware.
+
+
+### Matériaux des cabinets WPC
+
+Les packs WPC Williams, WPC95 Williams et WPC95 Bally embarquent directement les matériaux nécessaires afin que les pièces métalliques du cabinet ne dépendent pas de matériaux portant le même nom dans la table source.
+
+Cela évite l'affichage rose/magenta lié à des matériaux manquants sur certains rails et éléments du cabinet.
+
 ## 5. Room Style
 
 La **Room Style** est indépendante du Cabinet Pack.
@@ -696,6 +744,28 @@ Vous pouvez toujours personnaliser :
 - **Poster 1**
 - **Poster 2**
 - les autres slots compatibles du Cabinet Pack
+
+### Ultra Minimal
+
+**Ultra Minimal** est une Room Style « cabinet only » pour les utilisateurs qui souhaitent l'environnement VR le plus léger possible.
+
+Seuls les éléments liés au cabinet sont injectés :
+
+- cabinet et backbox
+- backglass / DMD
+- artworks du cabinet
+- boutons du cabinet
+- plunger
+
+Aucune géométrie de Room n'est injectée :
+
+- aucun Mur gauche
+- aucun Mur droit
+- aucun Sol
+- aucun Plafond
+- aucun poster Deluxe
+
+L'Aperçu 3D affiche le cabinet sur fond noir, mais ce fond noir sert uniquement à la prévisualisation et n'est pas injecté comme géométrie de Room.
 
 ## 6. Charger une table VPX source
 
@@ -884,6 +954,8 @@ Les cibles proposées suivent toujours le Cabinet Pack et la Room Style actifs.
 
 ## 15. Éditeur de textures
 
+L'éditeur utilise une mise en page plus compacte et responsive afin de conserver les contrôles accessibles sur les écrans moins grands lorsque c'est possible.
+
 L'éditeur intégré prend en charge :
 
 - plusieurs calques
@@ -894,6 +966,7 @@ L'éditeur intégré prend en charge :
 - miroir horizontal
 - ordre des calques
 - duplication
+- **affichage/masquage d'un calque via le bouton œil**
 - reset
 - réorganisation par glisser-déposer
 - collage depuis le presse-papiers
@@ -994,8 +1067,9 @@ Les objets sont remontés en priorité lorsque leur nom contient notamment :
 - `Rail` / `Rails`
 - `SideRail`
 - `Lockbar` / `Lock Bar`
+- `Lockdownbar` / `Lockdown Bar`
 
-Les Lockbars sont détectées uniquement par mot-clé. VPX VR Injector évite volontairement de les identifier par leur géométrie, car un apron peut avoir une forme similaire.
+Les Lockbars et Lockdownbars sont détectées uniquement par mot-clé. VPX VR Injector évite volontairement de les identifier par leur géométrie, car un apron peut avoir une forme similaire.
 
 ### Rails latéraux probables par géométrie
 
@@ -1006,6 +1080,8 @@ Pour les objets **Primitive, Ramp et Flasher**, VPX VR Injector peut également 
 - proche d'un bord latéral du playfield
 
 Ces objets sont seulement remontés en priorité et identifiés comme correspondances géométriques probables. Ils ne sont **jamais masqués automatiquement**.
+
+Tous les éléments suggérés sont automatiquement regroupés en haut de la liste VR Cleanup, avant les autres GameItems.
 
 Cochez **Masquer en VR** uniquement pour les objets que vous souhaitez rendre invisibles dans la table générée.
 
@@ -1077,7 +1153,7 @@ Si VPS ou la connexion Internet est indisponible, le chargement et l'injection c
 
 L'animation suit la position finale injectée et reste compatible avec le scaling du pack et les réglages Generic.
 
-## 29. Sphère Mixed Reality
+## 23. Sphère Mixed Reality
 
 Activez **Sphère 360° Mixed Reality** avant l'injection pour ajouter la sphère chroma key optionnelle.
 
@@ -1095,7 +1171,7 @@ La table générée reçoit un choix **F12 VR Environment** :
 
 La Room Style active est masquée lorsque le mode MR est activé, tandis que le cabinet reste disponible comme prévu.
 
-## 29. DMD DigitGrid / Flashers
+## 24. DMD DigitGrid / Flashers
 
 Certaines tables utilisent des Flashers VPX au lieu d'un DMD VPinMAME classique.
 
@@ -1111,7 +1187,7 @@ digit003
 
 VPX VR Injector peut détecter cet ensemble et le repositionner sur la zone DMD du Cabinet Pack.
 
-## 29. Tables EM et `.directb2s`
+## 25. Tables EM et `.directb2s`
 
 Pour les tables EM ou celles dont l'affichage est intégré au backglass, conservez un fichier DirectB2S correspondant à côté de la table VR générée.
 
@@ -1129,13 +1205,13 @@ MaTable_VR.directb2s
 
 Le nom de base du `.directb2s` doit correspondre exactement à celui du `.vpx` généré.
 
-## 29. Sauvegarde originale
+## 26. Sauvegarde originale
 
 **Sauvegarde originale** crée une copie de sécurité supplémentaire de la table source.
 
 Elle est désactivée par défaut, puisque la table VR générée est déjà enregistrée séparément via **Enregistrer sous**.
 
-## 29. Lancement automatique après injection
+## 27. Lancement automatique après injection
 
 Dans **Paramètres > Lancement automatique après injection**, vous pouvez choisir l'exécutable utilisé pour tester automatiquement une table après une injection réussie.
 
@@ -1149,7 +1225,7 @@ Avec un exécutable VPinballX et des arguments laissés vides, VPX VR Injector p
 
 La table n'est lancée qu'après la réussite de l'injection.
 
-## 29. Mise à jour automatique
+## 28. Mise à jour automatique
 
 L'updater portable peut :
 
