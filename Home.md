@@ -12,10 +12,12 @@ This Wiki explains **how VPX VR Injector works and how to use its options**. It 
 
 VPX VR Injector takes an existing Visual Pinball X (`.vpx`) table and injects a complete VR setup around it.
 
-Two independent choices define the result:
+Two independent choices define a normal VR-only result:
 
 - **Cabinet Pack** — cabinet geometry, backbox/DMD layout and cabinet artwork slots.
 - **Room Style** — the VR environment around the cabinet.
+
+VPX VR Injector also provides an **experimental Hybrid mode** that keeps the original 2D/Desktop behavior and adds one or more VR Rooms to the same generated table.
 
 The generated table is saved as a separate `.vpx` file. The source table is not replaced.
 
@@ -32,25 +34,21 @@ No Python installation is required for the standalone build.
 ## 3. Recommended workflow
 
 1. Choose a **Cabinet Pack**.
-2. Choose **Standard**, **Deluxe** or **Ultra Minimal** Room Style.
-3. Load the source `.vpx` table.
-4. Review any VPS VR-release results / Cabinet Pack suggestion.
-5. Review any source-table warning and open **VR Cleanup** if useful.
-6. Keep **Auto dimensions** enabled for the first test.
-7. Adjust Generic values only if necessary.
-8. Adjust **DMD Custom** only for unusual layouts.
-9. Choose the cabinet **button color** if desired.
-10. Customize artwork slots.
-11. Inspect everything in the **3D Preview**.
-12. Optionally enable the **Mixed Reality sphere**.
-13. Click **Inject VR**.
-14. Choose the output filename and folder.
-15. Optionally launch the generated table automatically.
-Suggested filename:
-
-```text
-TableName_VR.vpx
-```
+2. Choose **VR only** or **Hybrid (experimental)** injection mode.
+3. In VR-only mode, choose Standard, Deluxe or Ultra Minimal. In Hybrid mode, choose the Rooms to include.
+4. Load the source `.vpx` table.
+5. Review any VPS VR-release results / Cabinet Pack suggestion.
+6. Review any source-table warning and open **VR Cleanup** if useful.
+7. Keep **Auto dimensions** enabled for the first test.
+8. Adjust Generic values only if necessary.
+9. Adjust **DMD Custom** only for unusual layouts.
+10. Choose the cabinet **button color** if desired.
+11. Customize artwork. In Hybrid mode, use the separate Cabinet / Standard / Deluxe customization contexts.
+12. Inspect everything in the **3D Preview**.
+13. Optionally enable the **Mixed Reality sphere**.
+14. Click **Inject VR**.
+15. Choose the output filename and folder.
+16. Optionally launch the generated table automatically.
 
 ## 4. Cabinet Pack
 
@@ -139,6 +137,53 @@ No Room geometry is injected:
 - no Deluxe posters
 
 The 3D Preview shows the cabinet against a black background, but this black background is only a preview representation and is not injected as Room geometry.
+
+## 5A. Experimental Hybrid mode
+
+Hybrid mode creates one generated `.vpx` that can remain usable as the original table in **2D/Desktop/Cabinet** and expose VRI's cabinet and Room environments when VPX runs in VR.
+
+### 2D/Desktop behavior
+
+Outside VR:
+
+- the original source appearance and behavior are kept
+- the source Desktop / Backdrop image is preserved
+- source rails, lockbars and other VR Cleanup objects remain in their normal source state
+- injected VRI cabinet and Room geometry stay hidden
+
+### VR behavior
+
+When VPX reports `RenderingMode = 2`:
+
+- the injected VRI cabinet is enabled
+- the selected VRI Room is enabled
+- VR Cleanup visibility rules are applied only in VR
+- Hybrid DigitGrid support uses a VR-positioned copy while preserving the original 2D display layout
+
+### Rooms included in a Hybrid table
+
+You can include:
+
+- **Standard**
+- **Deluxe**
+- **Ultra Minimal**
+- **Mixed Reality**, when the MR sphere is enabled
+
+If Deluxe is included, it is the default Room when entering VR. Use **F12** to switch between the injected environments.
+
+### Hybrid artwork organization
+
+Hybrid customization is separated into contexts:
+
+- **Cabinet** — shared cabinet/backbox/backglass artwork
+- **Standard** — Left Wall, Right Wall, Floor and Roof
+- **Deluxe** — Poster 1 and Poster 2
+
+Ultra Minimal has no Room-specific artwork.
+
+Disabling a Room does not erase its artwork state. Hybrid presets can save and restore Cabinet, Standard and Deluxe artwork together, including artwork for temporarily disabled Rooms.
+
+> **Hybrid mode is experimental.** Keep the original source table and validate the generated result in both 2D/Desktop and VR.
 
 ## 6. Loading a source VPX table
 
@@ -266,7 +311,7 @@ The button assemblies follow Cabinet Pack scaling and Generic/Custom position ch
 
 ## 12. Artwork slots
 
-The main screen displays only slots compatible with the selected Cabinet Pack and Room Style.
+The main screen displays only slots compatible with the selected Cabinet Pack and Room Style. In Hybrid mode, artwork is separated into **Cabinet**, **Standard** and **Deluxe** customization contexts so each environment can keep its own assets.
 
 Typical cabinet slots include:
 
@@ -458,6 +503,8 @@ All suggested objects are automatically grouped at the top of the VR Cleanup lis
 
 Select **Hide in VR** only for objects you want invisible in the generated table.
 
+In **Hybrid mode**, these visibility rules are enforced only while VPX is running in VR. Outside VR, the original source visibility is preserved. This also prevents source F12 logic from re-enabling selected rails while the Hybrid table is in VR.
+
 VR Cleanup does **not** delete objects from the source `.vpx`.
 
 ## 21. VPS integration
@@ -544,6 +591,8 @@ The generated table receives an **F12 VR Environment** switch:
 
 The selected Room Style is hidden when MR mode is active, while the cabinet remains available as intended.
 
+In Hybrid mode, Mixed Reality is integrated into the same F12 environment selection as the injected Standard / Deluxe / Ultra Minimal Rooms.
+
 ## 24. DigitGrid / Flasher DMD support
 
 Some tables use VPX Flashers instead of a normal VPinMAME DMD.
@@ -559,6 +608,8 @@ digit003
 ```
 
 VPX VR Injector can detect this arrangement and reposition it onto the Cabinet Pack DMD area.
+
+In **Hybrid mode**, the original DigitGrid / digit flashers keep their 2D layout. VRI creates a VR-positioned display layer and synchronizes its visual state while VPX is running in VR, so the same generated table can keep both layouts.
 
 ## 25. EM tables and `.directb2s`
 
@@ -623,7 +674,7 @@ The application includes:
 - **Quick Tour** — essential workflow
 - **Complete Tutorial** — detailed walkthrough of the main controls and features
 
-Both can be replayed from the **Help** menu. The Complete Tutorial also covers VPS VR-release detection, the VPS result browser, Cabinet Pack recommendations and the VPS settings.
+Both can be replayed from the **Help** menu. The guides also cover the experimental Hybrid workflow, Room selection, separate Hybrid artwork customization, Hybrid presets and VR-only cleanup behavior. The Complete Tutorial additionally covers VPS VR-release detection, the VPS result browser, Cabinet Pack recommendations and the VPS settings.
 
 ---
 # 🇫🇷 Français
@@ -632,10 +683,12 @@ Both can be replayed from the **Help** menu. The Complete Tutorial also covers V
 
 VPX VR Injector prend une table Visual Pinball X (`.vpx`) existante et injecte un environnement VR complet autour de celle-ci.
 
-Deux choix indépendants définissent le résultat :
+Deux choix indépendants définissent une injection VR classique :
 
 - **Cabinet Pack** — géométrie du pincab, configuration backbox/DMD et slots d'artwork.
 - **Room Style** — environnement VR autour du cabinet.
+
+VPX VR Injector propose également un **mode Hybride expérimental** qui conserve le comportement 2D/Desktop d'origine et ajoute une ou plusieurs Rooms VR dans la même table générée.
 
 La table générée est enregistrée dans un nouveau fichier `.vpx`. La table source n'est pas remplacée.
 
@@ -652,25 +705,21 @@ Aucune installation Python n'est nécessaire pour la build autonome.
 ## 3. Workflow recommandé
 
 1. Choisissez un **Cabinet Pack**.
-2. Choisissez la Room **Standard**, **Deluxe** ou **Ultra Minimal**.
-3. Chargez la table `.vpx` source.
-4. Consultez les éventuels résultats VPS / la suggestion de Cabinet Pack.
-5. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
-6. Gardez **Dimensions auto** activé pour le premier essai.
-7. Ajustez les valeurs Generic uniquement si nécessaire.
-8. Ajustez **DMD Custom** uniquement pour les cas atypiques.
-9. Choisissez éventuellement la **couleur des boutons**.
-10. Personnalisez les artworks.
-11. Contrôlez le résultat dans l'**Aperçu 3D**.
-12. Activez éventuellement la **sphère Mixed Reality**.
-13. Cliquez sur **Injecter VR**.
-14. Choisissez le nom et le dossier de destination.
-15. Lancez éventuellement automatiquement la table générée.
-Nom suggéré :
-
-```text
-NomDeLaTable_VR.vpx
-```
+2. Choisissez le mode d'injection **VR uniquement** ou **Hybride (expérimental)**.
+3. En VR uniquement, choisissez Standard, Deluxe ou Ultra Minimal. En Hybrid, choisissez les Rooms à inclure.
+4. Chargez la table `.vpx` source.
+5. Consultez les éventuels résultats VPS / la suggestion de Cabinet Pack.
+6. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
+7. Gardez **Dimensions auto** activé pour le premier essai.
+8. Ajustez les valeurs Generic uniquement si nécessaire.
+9. Ajustez **DMD Custom** uniquement pour les cas atypiques.
+10. Choisissez éventuellement la **couleur des boutons**.
+11. Personnalisez les artworks. En mode Hybrid, utilisez les contextes séparés Cabinet / Standard / Deluxe.
+12. Contrôlez le résultat dans l'**Aperçu 3D**.
+13. Activez éventuellement la **sphère Mixed Reality**.
+14. Cliquez sur **Injecter VR**.
+15. Choisissez le nom et le dossier de destination.
+16. Lancez éventuellement automatiquement la table générée.
 
 ## 4. Cabinet Pack
 
@@ -766,6 +815,53 @@ Aucune géométrie de Room n'est injectée :
 - aucun poster Deluxe
 
 L'Aperçu 3D affiche le cabinet sur fond noir, mais ce fond noir sert uniquement à la prévisualisation et n'est pas injecté comme géométrie de Room.
+
+## 5A. Mode Hybride expérimental
+
+Le mode Hybride crée un seul fichier `.vpx` généré qui peut conserver la table d'origine en **2D/Desktop/Cabinet** tout en activant le cabinet et les environnements VRI lorsque VPX fonctionne en VR.
+
+### Comportement 2D/Desktop
+
+Hors VR :
+
+- l'apparence et le comportement de la table source sont conservés
+- l'image Desktop / Backdrop d'origine est préservée
+- les rails, lockbars et autres objets VR Cleanup gardent leur état source normal
+- le cabinet et les géométries de Room VRI restent masqués
+
+### Comportement VR
+
+Lorsque VPX indique `RenderingMode = 2` :
+
+- le cabinet VRI injecté est activé
+- la Room VRI sélectionnée est activée
+- les règles de visibilité VR Cleanup s'appliquent uniquement en VR
+- le support DigitGrid Hybrid utilise une copie positionnée pour la VR tout en conservant le layout d'affichage 2D d'origine
+
+### Rooms incluses dans une table Hybrid
+
+Vous pouvez inclure :
+
+- **Standard**
+- **Deluxe**
+- **Ultra Minimal**
+- **Mixed Reality**, lorsque la sphère MR est activée
+
+Si Deluxe est incluse, elle devient la Room utilisée par défaut lors de l'entrée en VR. Utilisez **F12** pour changer d'environnement injecté.
+
+### Organisation des artworks Hybrid
+
+La personnalisation Hybrid est séparée en plusieurs contextes :
+
+- **Cabinet** — artworks cabinet/backbox/backglass communs
+- **Standard** — Mur gauche, Mur droit, Sol et Plafond
+- **Deluxe** — Poster 1 et Poster 2
+
+Ultra Minimal ne possède pas d'artwork spécifique à la Room.
+
+Désactiver une Room n'efface pas son état d'artwork. Les presets Hybrid peuvent enregistrer et restaurer ensemble Cabinet, Standard et Deluxe, y compris les artworks de Rooms temporairement désactivées.
+
+> **Le mode Hybride est expérimental.** Conservez la table source et validez le résultat généré en 2D/Desktop et en VR.
 
 ## 6. Charger une table VPX source
 
@@ -893,7 +989,7 @@ Les boutons suivent les redimensionnements du Cabinet Pack et les réglages Gene
 
 ## 12. Slots d'artwork
 
-L'écran principal affiche uniquement les slots compatibles avec le Cabinet Pack et la Room Style sélectionnés.
+L'écran principal affiche uniquement les slots compatibles avec le Cabinet Pack et la Room Style sélectionnés. En mode Hybrid, les artworks sont séparés en contextes **Cabinet**, **Standard** et **Deluxe** afin que chaque environnement conserve ses propres ressources.
 
 Slots cabinet possibles :
 
@@ -1085,6 +1181,8 @@ Tous les éléments suggérés sont automatiquement regroupés en haut de la lis
 
 Cochez **Masquer en VR** uniquement pour les objets que vous souhaitez rendre invisibles dans la table générée.
 
+En **mode Hybrid**, ces règles de visibilité sont forcées uniquement lorsque VPX fonctionne en VR. Hors VR, la visibilité d'origine de la table source est conservée. Cela évite également que la logique F12 d'une table source réactive certains rails sélectionnés pendant l'utilisation VR de la table Hybrid.
+
 VR Cleanup ne supprime rien de la table `.vpx` source.
 
 ## 21. Intégration VPS
@@ -1171,6 +1269,8 @@ La table générée reçoit un choix **F12 VR Environment** :
 
 La Room Style active est masquée lorsque le mode MR est activé, tandis que le cabinet reste disponible comme prévu.
 
+En mode Hybrid, Mixed Reality est intégré au même sélecteur d'environnement F12 que les Rooms Standard / Deluxe / Ultra Minimal injectées.
+
 ## 24. DMD DigitGrid / Flashers
 
 Certaines tables utilisent des Flashers VPX au lieu d'un DMD VPinMAME classique.
@@ -1186,6 +1286,8 @@ digit003
 ```
 
 VPX VR Injector peut détecter cet ensemble et le repositionner sur la zone DMD du Cabinet Pack.
+
+En **mode Hybrid**, les DigitGrid / flashers `digitXXX` d'origine conservent leur layout 2D. VRI crée une couche d'affichage positionnée pour la VR et synchronise son état visuel lorsque VPX fonctionne en VR, afin que la même table générée puisse conserver les deux layouts.
 
 ## 25. Tables EM et `.directb2s`
 
@@ -1250,7 +1352,7 @@ Deux guides sont intégrés :
 - **Tour rapide** — workflow essentiel
 - **Tutoriel complet** — passage détaillé des principaux contrôles et fonctionnalités
 
-Les deux peuvent être relancés depuis le menu **Aide**. Le Tutoriel complet présente également la détection VPS des releases VR, la fenêtre de résultats, les recommandations de Cabinet Pack et les options VPS.
+Les deux peuvent être relancés depuis le menu **Aide**. Les guides présentent également le workflow Hybrid expérimental, la sélection des Rooms, la personnalisation séparée des artworks Hybrid, les presets Hybrid et le comportement VR-only de VR Cleanup. Le Tutoriel complet présente en plus la détection VPS des releases VR, la fenêtre de résultats, les recommandations de Cabinet Pack et les options VPS.
 
 ---
 
