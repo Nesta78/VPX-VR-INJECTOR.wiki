@@ -1,58 +1,139 @@
-# VPX VR Injector — User Guide / Wiki
+# VPX VR Injector 2.9 — User Guide / Guide utilisateur
 
-> **Documentation for VPX VR Injector**
-
-This Wiki explains **how VPX VR Injector works and how to use its options**. It is organized as a user guide, not as a version history.
+> Complete user documentation for the redesigned VPX VR Injector 2.9 interface.  
+> Documentation complète de la nouvelle interface VPX VR Injector 2.9.
 
 ---
 
 # 🇬🇧 English
 
-## 1. What VPX VR Injector does
+## 1. Overview
 
-VPX VR Injector takes an existing Visual Pinball X (`.vpx`) table and injects a complete VR setup around it.
+VPX VR Injector transforms an existing Visual Pinball X (`.vpx`) table into a new VR-ready table.
 
-Two independent choices define a normal VR-only result:
+The application keeps the source file intact and creates a separate generated `.vpx`.
 
-- **Cabinet Pack** — cabinet geometry, backbox/DMD layout and cabinet artwork slots.
-- **Room Style** — the VR environment around the cabinet.
+Version 2.9 reorganizes the application around a modern workspace:
 
-VPX VR Injector also provides an **experimental Hybrid mode** that keeps the original 2D/Desktop behavior and adds one or more VR Rooms to the same generated table.
+1. **Table**
+2. **Cabinet**
+3. **Room**
+4. **Artwork**
+5. **Extracted Images**
+6. **Preview 3D**
+7. **VR Cleanup**
+8. **VPS**
+9. **Activity**
+10. **Settings**
 
-The generated table is saved as a separate `.vpx` file. The source table is not replaced.
+The sidebar mirrors the normal workflow, so you can move from source-table selection to final injection without opening a collection of unrelated windows.
 
-## 2. Installation
+---
+
+## 2. Installation and first launch
 
 1. Download the latest release archive.
-2. Extract it to any folder.
+2. Extract it to a normal writable folder.
 3. Run `VpxVRInjector.exe`.
 
-No Python installation is required for the standalone build.
+The standalone Windows release does not require Python.
 
-**Supported OS:** Windows 10 / 11.
+Supported systems:
+
+- Windows 10
+- Windows 11
+
+On first launch, VPX VR Injector can offer:
+
+- **Quick Tour**
+- **Complete Tutorial**
+- Continue without tutorial
+
+Both tutorials can be replayed later from:
+
+**Settings → Help & onboarding**
+
+The first-launch tutorial state can also be reset from the same area for testing or demonstration purposes.
+
+---
 
 ## 3. Recommended workflow
 
-1. Choose a **Cabinet Pack**.
-2. Choose **VR only** or **Hybrid (experimental)** injection mode.
-3. In VR-only mode, choose Standard, Deluxe or Ultra Minimal. In Hybrid mode, choose the Rooms to include.
-4. Load the source `.vpx` table.
-5. Review any VPS VR-release results / Cabinet Pack suggestion.
-6. Review any source-table warning and open **VR Cleanup** if useful.
-7. Keep **Auto dimensions** enabled for the first test.
-8. Adjust Generic values only if necessary.
-9. Adjust **DMD Custom** only for unusual layouts.
-10. Choose the cabinet **button color** if desired.
-11. Customize artwork. In Hybrid mode, use the separate Cabinet / Standard / Deluxe customization contexts.
-12. Inspect everything in the **3D Preview**.
-13. Optionally enable the **Mixed Reality sphere**.
-14. Click **Inject VR**.
-15. Choose the output filename and folder.
-16. Optionally launch the generated table automatically.
+A typical workflow is:
 
-## 4. Cabinet Pack
+1. Load the source table from **Table**.
+2. Review VPS detection if available.
+3. Choose a **Cabinet Pack**.
+4. Apply the VPS recommendation if it makes sense.
+5. Choose **VR only** or **Hybrid** mode.
+6. Select the Room Style(s).
+7. Keep **Automatic dimensions** enabled.
+8. Review Generic adjustments only if necessary.
+9. Review **DMD Custom** only for unusual layouts.
+10. Set the cabinet button color if desired.
+11. Customize artwork.
+12. Inspect extracted source-table images.
+13. Check the result in **Preview 3D**.
+14. Review **VR Cleanup** suggestions.
+15. Optionally enable **Mixed Reality**.
+16. Click **Inject VR**.
+17. Choose the output filename.
+18. Optionally launch the generated table automatically.
 
-The **Cabinet Pack** defines the cabinet itself. Available packs include:
+---
+
+# 4. Table page
+
+The **Table** page is the starting point.
+
+Use **Browse...** or drag/drop a `.vpx` file.
+
+After loading a table, VPX VR Injector can analyze:
+
+- playfield dimensions
+- embedded images
+- DMD-related objects
+- source GameItems
+- possible pre-existing VR elements
+- Rail/Rails / Lockbar candidates
+- likely side-rail candidates
+- VPS metadata
+
+The status area reports the current operation and detected table.
+
+### Original backup
+
+The source table is already preserved because injection writes to a separate output file.
+
+**Original backup** creates an additional safety copy before injection.
+
+It is disabled by default.
+
+### Automatic dimensions
+
+Keep **Automatic dimensions** enabled for most tables.
+
+VPX VR Injector uses the source playfield dimensions to adapt the selected cabinet pack automatically.
+
+Manual Generic corrections are applied afterward.
+
+---
+
+# 5. Cabinet page
+
+## Cabinet Pack
+
+The Cabinet Pack defines:
+
+- cabinet geometry
+- backbox geometry
+- DMD positioning logic
+- cabinet materials
+- artwork slots
+- button / plunger placement
+- scaling rules
+
+Current packs include:
 
 - Bally
 - Data East
@@ -65,198 +146,64 @@ The **Cabinet Pack** defines the cabinet itself. Available packs include:
 - WPC95 Williams
 - WPC Williams
 
-Use the **`?`** button near the selector to display the pack preview.
+### VPS recommendation
 
-A Cabinet Pack can define its own:
+When VPS identifies the table confidently enough, the Cabinet page displays a recommended Cabinet Pack.
 
-- cabinet geometry
-- backbox geometry
-- DMD objects
-- cabinet materials
-- artwork slots
-- scaling and positioning rules
+Use **Use recommendation** to apply it.
 
+The recommendation is never forced. You can select another pack manually and return to the recommendation later.
 
-### WPC cabinet materials
+### Cabinet preview
 
-The WPC Williams, WPC95 Williams and WPC95 Bally packs include the required cabinet materials directly so metallic cabinet parts do not depend on similarly named materials from the source table.
+The Cabinet page displays a preview of the selected pack whenever a compatible preview is available.
 
-This prevents missing-material magenta/pink rendering on affected rails and cabinet hardware.
+---
 
-## 5. Room Style
+## 5.1 Generic dimensions and position
 
-The **Room Style** is independent from the Cabinet Pack.
-
-### Standard
-
-The Standard Room provides:
-
-- Left Wall
-- Right Wall
-- Floor
-- Roof
-
-These textures can be customized.
-
-### Deluxe
-
-The Deluxe Room uses a detailed apartment built from complex UV-mapped meshes.
-
-The following textures are intentionally protected and injected automatically:
-
-- Apartment Walls
-- Furniture 1
-- Furniture 2
-
-You can still customize:
-
-- cabinet artwork
-- backbox / backglass artwork
-- **Poster 1**
-- **Poster 2**
-- other compatible Cabinet Pack slots
-
-### Ultra Minimal
-
-**Ultra Minimal** is a cabinet-only Room Style for users who want the lightest possible VR environment.
-
-Only cabinet-related elements are injected:
-
-- cabinet and backbox geometry
-- backglass / DMD elements
-- cabinet artwork
-- cabinet buttons
-- plunger
-
-No Room geometry is injected:
-
-- no Left Wall
-- no Right Wall
-- no Floor
-- no Roof
-- no Deluxe posters
-
-The 3D Preview shows the cabinet against a black background, but this black background is only a preview representation and is not injected as Room geometry.
-
-## 5A. Experimental Hybrid mode
-
-Hybrid mode creates one generated `.vpx` that can remain usable as the original table in **2D/Desktop/Cabinet** and expose VRI's cabinet and Room environments when VPX runs in VR.
-
-### 2D/Desktop behavior
-
-Outside VR:
-
-- the original source appearance and behavior are kept
-- the source Desktop / Backdrop image is preserved
-- source rails, lockbars and other VR Cleanup objects remain in their normal source state
-- injected VRI cabinet and Room geometry stay hidden
-
-### VR behavior
-
-When VPX reports `RenderingMode = 2`:
-
-- the injected VRI cabinet is enabled
-- the selected VRI Room is enabled
-- VR Cleanup visibility rules are applied only in VR
-- Hybrid DigitGrid support uses a VR-positioned copy while preserving the original 2D display layout
-
-### Rooms included in a Hybrid table
-
-You can include:
-
-- **Standard**
-- **Deluxe**
-- **Ultra Minimal**
-- **Mixed Reality**, when the MR sphere is enabled
-
-If Deluxe is included, it is the default Room when entering VR. Use **F12** to switch between the injected environments.
-
-### Hybrid artwork organization
-
-Hybrid customization is separated into contexts:
-
-- **Cabinet** — shared cabinet/backbox/backglass artwork
-- **Standard** — Left Wall, Right Wall, Floor and Roof
-- **Deluxe** — Poster 1 and Poster 2
-
-Ultra Minimal has no Room-specific artwork.
-
-Disabling a Room does not erase its artwork state. Hybrid presets can save and restore Cabinet, Standard and Deluxe artwork together, including artwork for temporarily disabled Rooms.
-
-> **Hybrid mode is experimental.** Keep the original source table and validate the generated result in both 2D/Desktop and VR.
-
-## 6. Loading a source VPX table
-
-Click the **TABLE VPX** area or drag/drop a `.vpx` file onto it.
-
-The application analyzes the table and can:
-
-- read playfield dimensions
-- extract embedded images
-- suggest useful artwork
-- detect DigitGrid / Flasher DMD layouts
-- expose GameItems to VR Cleanup
-- detect existing VR-related objects
-- detect name-based Rail/Rails and Lockbar candidates
-- detect likely side-rail geometry on compatible Primitive, Ramp and Flasher objects
-- optionally query VPS for existing dedicated VR releases and a Cabinet Pack suggestion
-
-### Combined VR / cabinet-conflict warning
-
-If existing VR objects, strong Rail/Lockbar candidates or likely geometric rail candidates are detected, VPX VR Injector shows **one combined warning**.
-
-The message indicates the detected categories and offers to open **VR Cleanup** immediately.
-
-The warning is not blocking. If you continue without opening VR Cleanup, normal injection remains available.
-
-## 7. Auto dimensions
-
-**⚡ Auto dimensions** adapts the Cabinet Pack to the source playfield dimensions.
-
-Keep it enabled in most cases. Manual Generic adjustments are intended for corrections after checking the automatic result.
-
-Room geometry is handled independently from cabinet scaling.
-
-## 8. Generic adjustments
+Generic controls provide a correction layer on top of automatic dimensions.
 
 ### Size
 
-- **Width (+/-)** — cabinet width
-- **Length (+/-)** — cabinet length
+- **Width**
+- **Length**
 
 ### Position
 
-- **X Offset** — horizontal correction
-- **Y Offset** — forward/back correction according to the pack's VPX axes
-- **Z Offset** — vertical/depth correction according to the template logic
+- **X Offset**
+- **Y Offset**
+- **Z Offset**
 
-Use **↺ Reset** to return Generic values to `0`.
+Use **Reset** to return Generic values to zero.
 
-### Old School
+### Bally native centering
 
-Old School uses proportional adjustments. Large values therefore produce larger geometric changes than on some other packs.
+The Bally Cabinet Pack includes its own internal centering correction. This pack-specific correction is applied automatically and does not alter the visible user X Offset value.
 
-The animated button assemblies follow the same cabinet transformation rules, including Custom/Generic adjustments.
+---
 
-## 9. DMD Custom
+## 5.2 DMD Custom
 
-The DMD is automatically anchored to the final backbox transformation and follows cabinet dimension changes.
+The DMD normally follows the final backbox transformation automatically.
 
-Most tables should keep all DMD Custom values at `0`.
+Leave DMD Custom values at `0` unless the table needs fine adjustment.
 
-For a table that needs fine adjustment:
+Available controls:
 
-- **X** — horizontal offset
-- **Y** — vertical/planar offset according to the pack
-- **Depth** — front/back plane adjustment
-- **Width** — final width correction
-- **Height** — final height correction
+- **X**
+- **Y**
+- **Depth**
+- **Width**
+- **Height**
 
-These values are included in Generic dimension presets.
+These values are stored with dimension presets.
 
-## 10. Generic presets
+---
 
-Generic presets store:
+## 5.3 Dimension presets
+
+Presets can store:
 
 - Width
 - Length
@@ -269,49 +216,146 @@ Generic presets store:
 - DMD Width
 - DMD Height
 
-You can create, load, delete, import and export presets.
+Presets can be created, loaded, deleted, imported and exported.
 
-Shared preset extension:
+Shared extension:
 
 ```text
 .vrippreset
 ```
 
-Older presets remain compatible; missing DMD values are treated as `0`.
+Older presets remain compatible; missing DMD values are treated as zero.
 
-## 11. BUTTONS CUSTOM
+---
 
-The **BUTTONS CUSTOM** area lets you choose the color of the cabinet flipper buttons before injection.
+## 5.4 Cabinet button color
 
-One color is applied to:
+The cabinet button area controls the color applied to the injected flipper-button assemblies.
 
-- left fixed ring
-- left moving center
-- right fixed ring
-- right moving center
+One color is used consistently for left and right buttons.
 
-The selected color is remembered and is displayed in the **3D Preview**.
+The chosen color is also reflected in Preview 3D.
 
-The reset button restores the default red color.
-
-### Dedicated button material
-
-VPX VR Injector uses its own button material. It does not rely on the source table having a particular material name, and changing button color does not recolor unrelated source-table objects.
+The reset action restores the default red.
 
 ### Button animation
 
 In the generated table:
 
-- left flipper key → left center moves inward
-- right flipper key → right center moves inward
-- the outer rings remain fixed to the cabinet
-- both buttons can be pressed at the same time
+- left flipper input moves the left button center inward
+- right flipper input moves the right button center inward
+- outer rings stay fixed
+- both sides can animate independently
 
-The button assemblies follow Cabinet Pack scaling and Generic/Custom position changes.
+---
 
-## 12. Artwork slots
+# 6. Room page
 
-The main screen displays only slots compatible with the selected Cabinet Pack and Room Style. In Hybrid mode, artwork is separated into **Cabinet**, **Standard** and **Deluxe** customization contexts so each environment can keep its own assets.
+The Room page controls the VR environment independently from the cabinet.
+
+## 6.1 VR-only mode
+
+Choose one Room Style:
+
+### Standard
+
+Includes:
+
+- Left Wall
+- Right Wall
+- Floor
+- Roof
+
+All four can use custom textures.
+
+### Deluxe
+
+Detailed apartment environment using complex UV-mapped assets.
+
+Protected assets are injected automatically and are intentionally not exposed for normal editing.
+
+Customizable Deluxe elements include:
+
+- cabinet artwork
+- Backbox / Backglass
+- Poster 1
+- Poster 2
+
+### Ultra Minimal
+
+Injects only cabinet-related geometry:
+
+- cabinet
+- backbox
+- backglass / DMD
+- cabinet artwork
+- buttons
+- plunger
+
+No surrounding wall, floor or roof geometry is injected.
+
+---
+
+## 6.2 Experimental Hybrid mode
+
+Hybrid produces one generated table designed to keep:
+
+- the original 2D/Desktop/Cabinet experience
+- one or more VRI VR environments
+
+When VPX reports VR rendering mode, the injected VR layer becomes active.
+
+Possible Hybrid environments:
+
+- Standard
+- Deluxe
+- Ultra Minimal
+- Mixed Reality
+
+Where supported, use **F12** to switch between injected environments.
+
+### Hybrid 2D behavior
+
+Outside VR:
+
+- source appearance is preserved
+- source Desktop / Backdrop remains available
+- source objects keep normal source visibility
+- injected VRI geometry remains hidden
+
+### Hybrid VR behavior
+
+In VR:
+
+- VRI cabinet becomes visible
+- selected Room becomes visible
+- VR Cleanup rules are applied only in VR
+- compatible DigitGrid displays use the VR-positioned layer
+
+> Hybrid is experimental. Always test the generated table in both 2D/Desktop and VR.
+
+---
+
+# 7. Mixed Reality Sphere
+
+Enable **360° Mixed Reality Sphere** to inject the optional chroma-key sphere.
+
+Available colors:
+
+- Green
+- Magenta
+- White
+- Black
+
+Mixed Reality is treated as an environment and can participate in the F12 environment switching logic.
+
+The cabinet remains available while the normal Room geometry is hidden according to the active environment.
+
+---
+
+# 8. Artwork page
+
+The Artwork page shows only slots compatible with the active Cabinet Pack and Room configuration.
 
 Typical cabinet slots include:
 
@@ -323,281 +367,436 @@ Typical cabinet slots include:
 - Grilles
 - Coin Door
 
-### Standard Room slots
+Standard Room slots:
 
 - Left Wall
 - Right Wall
 - Floor
 - Roof
 
-### Deluxe Room slots
-
-Protected apartment UV textures are hidden from normal editing. Custom Room slots include:
+Deluxe Room slots:
 
 - Poster 1
 - Poster 2
 
-Images can be assigned by clicking a slot, drag/drop, source-table extraction, the editor, a built-in library or an imported AI result.
+Artwork can come from:
 
-## 13. Built-in texture and poster libraries
+- defaults
+- built-in libraries
+- extracted source-table images
+- external files
+- clipboard
+- AI-generated artwork
 
-### Standard Room texture library
+---
 
-Compatible Standard Room slots provide built-in textures for:
+## 8.1 Artwork presets
+
+Artwork presets store the current assignment state.
+
+Hybrid mode can preserve separate artwork contexts for:
+
+- Cabinet
+- Standard
+- Deluxe
+
+Disabling a Hybrid Room does not erase its artwork state.
+
+---
+
+## 8.2 Standard Room texture library
+
+Compatible Standard slots provide built-in alternatives for:
 
 - Floor
 - Roof
 - Left Wall
 - Right Wall
 
-Choose a texture and it becomes the current slot artwork. It can then be edited normally.
+Selected textures remain editable.
 
-Wall orientation is kept consistent between the library, editor, slot preview, 3D Preview and final VR Room. VPX-specific orientation changes are handled internally.
+Orientation adjustments needed by VPX are handled internally.
 
-### Deluxe poster library
+---
 
-Poster 1 and Poster 2 provide a built-in poster library. Selected posters remain editable in the normal texture editor.
+## 8.3 Deluxe poster library
 
-## 14. Source-table images
+Poster 1 and Poster 2 can use the integrated poster library.
 
-When a `.vpx` is loaded, embedded images can be reused as artwork.
+Selected posters can still be edited afterward.
 
-VPX VR Injector suggests likely useful images according to names, dimensions and aspect ratios.
+---
 
-- **Export** — save the selected extracted image
-- **Use as...** — assign it to a compatible slot
-- **Show all** — display all extracted images
+# 9. Extracted Images page
 
-Available target slots always follow the active Cabinet Pack / Room Style.
+When the source `.vpx` is loaded, embedded images become available on the **Extracted Images** page.
 
-## 15. Texture editor
+The application can prioritize likely useful artwork based on:
 
-The editor uses a more compact responsive layout so controls remain usable on smaller screens whenever possible.
+- name
+- dimensions
+- aspect ratio
 
-The built-in editor supports:
+Available actions include:
+
+- **Show all**
+- select one or more images
+- **Use selected as...**
+- **Export selected**
+- clear selection
+
+Only compatible artwork targets are offered.
+
+---
+
+# 10. Texture Editor
+
+The built-in editor provides a multi-layer workflow.
+
+Supported operations include:
 
 - multiple layers
 - move
 - resize
-- independent X/Y zoom
+- independent width / height scaling
 - rotation
 - horizontal mirror
 - layer ordering
 - layer duplication
-- per-layer **visibility toggle (eye button)**
+- visibility toggle
 - reset
 - drag/drop reordering
 - clipboard paste
 - inline crop
-- source-table Available Images
+- Available Images
 - AI Artwork Assistant
 
 ### Keyboard movement
 
-- **Arrow** = 1 px
-- **Shift + Arrow** = 10 px
+- Arrow = 1 px
+- Shift + Arrow = 10 px
 
 ### Duplicate to opposite side
 
-Creates a mirrored copy at the symmetric position, useful for cabinet side artwork.
+Creates a mirrored duplicate at the symmetric position.
 
-## 16. Crop tool
+This is useful for cabinet-side artwork.
 
-Select a layer and use **✂ Crop**.
+---
 
-The crop area can be moved and resized directly on the editor canvas.
+## 10.1 Crop tool
 
-- **Enter** = apply
-- **Esc** = cancel
+Select a layer and choose **Crop**.
 
-The visible size and position of the cropped content are preserved in the composition.
+The crop area is manipulated directly on the canvas.
 
-## 17. `*_Empty` masks
+- Enter = apply
+- Esc = cancel
 
-Some slots provide a matching `*_Empty` mask.
+The visible size and position are preserved after cropping.
 
-The editor prepares:
+---
+
+## 10.2 `*_Empty` masks
+
+Some artwork slots include a matching `*_Empty` mask.
+
+When available, the editor prepares:
 
 1. artwork underneath
 2. mask above
-3. artwork layer selected
+3. artwork layer active
 
-This helps position artwork behind cabinet hardware and protected cutouts.
+The mask protects cabinet cutouts, hardware and other non-artwork areas while positioning the image.
 
-## 18. AI Artwork Assistant / Studio
+---
 
-Supported web providers:
+# 11. AI Artwork Assistant / Studio
+
+The integrated AI workflow supports:
 
 - Gemini
 - ChatGPT
 
-No paid API is required. VPX VR Injector prepares prompts and image bundles, then opens the provider website for manual paste/upload.
+No paid API is required.
 
-Reference images can come from:
+VPX VR Injector prepares the prompt and reference images, then opens the selected web provider.
 
-- the source table
+## Reference images
+
+References can come from:
+
+- images extracted from the source table
 - external files
+- tutorial/demo assets when the Complete Tutorial is running
 
-The Studio can prepare several compatible slots while keeping the same AI conversation.
+A row is visually highlighted only when its checkbox is enabled.
 
-It also supports Generic Artwork formats:
+## Artwork slots
+
+Choose one or more target slots.
+
+For multi-slot generation, keep the same AI conversation to preserve a consistent visual style.
+
+## Generic artwork formats
+
+The Studio can also prepare generic artwork:
 
 - Landscape 16:9
 - Portrait 9:16
 - Square 1:1
 
-Protected Deluxe UV textures are excluded from AI targets. Poster 1 and Poster 2 remain valid targets.
+Protected Deluxe UV textures are excluded as normal AI targets.
 
-## 19. 3D Preview
+---
 
-The integrated 3D Preview uses the real VPX primitive meshes and UV mapping from the selected configuration.
+# 12. Preview 3D
 
-It displays:
+Preview 3D uses the current configuration to display the injected setup before writing the table.
+
+It reflects:
 
 - active Cabinet Pack
-- active Room Style
-- current artwork
-- current button color
-- current cabinet proportions
+- active Room
+- artwork
+- cabinet dimensions
+- button color
 
-### Controls
+Controls include:
 
 - mouse drag = orbit
-- mouse wheel = zoom
-- Front / Left / Right / Rear / Top / 3/4
-- focus Full VR Room / Cabinet / Backbox
+- wheel = zoom
+- Front
+- Left
+- Right
+- Rear
+- Top
+- 3/4
+- focus Full VR Room
+- focus Cabinet
+- focus Backbox
 - show/hide Room
 - show/hide Cabinet
 - Reset
 
-Lighting is simplified compared with VPX itself.
+Lighting is intentionally simpler than VPX itself.
 
-## 20. VR Cleanup
+---
 
-**🧹 VR Cleanup** lists source-table GameItems with their name, type and visibility state.
+# 13. VR Cleanup
 
-The priority system combines reliable name matches with cautious geometry analysis.
+VR Cleanup lists source-table objects that can be reviewed before injection.
 
-### Strong name-based candidates
+The page intentionally does **not** attempt to reproduce the VPX editor map. Approximate spatial rendering was removed because it could not reliably represent every VPX object type.
 
-Objects are prioritized when their name contains patterns such as:
+Use the object name and type to decide what to hide.
 
-- `Rail` / `Rails`
-- `SideRail`
-- `Lockbar` / `Lock Bar`
-- `Lockdownbar` / `Lockdown Bar`
+## Suggestions
 
-Lockbars and Lockdownbars are detected by name only. VPX VR Injector intentionally avoids trying to identify a lockbar from geometry because apron objects can have a similar shape.
+Suggestions can include strong name matches:
 
-### Likely side rails from geometry
+- Rail
+- Rails
+- SideRail
+- Lockbar
+- Lock Bar
+- Lockdownbar
+- Lockdown Bar
 
-For **Primitive, Ramp and Flasher** objects, VPX VR Injector can also flag a likely side rail when the object is:
+Compatible Primitive, Ramp and Flasher objects can also be flagged as likely side rails when conservative heuristics indicate a long, thin object near a playfield edge.
 
-- long
-- thin
-- located close to a lateral edge of the playfield
+### Important
 
-These candidates are only prioritized and clearly identified as probable geometry matches. They are **never hidden automatically**.
+A suggestion is never hidden automatically.
 
-All suggested objects are automatically grouped at the top of the VR Cleanup list, before non-suggested GameItems.
+Use:
 
-Select **Hide in VR** only for objects you want invisible in the generated table.
+- **Select suggestions**
+- **Select all**
+- **Clear**
+- search field
 
-In **Hybrid mode**, these visibility rules are enforced only while VPX is running in VR. Outside VR, the original source visibility is preserved. This also prevents source F12 logic from re-enabling selected rails while the Hybrid table is in VR.
+Then check only the objects you really want hidden.
 
-VR Cleanup does **not** delete objects from the source `.vpx`.
+Read-only objects cannot be modified safely.
 
-## 21. VPS integration
+## Hybrid behavior
 
-VPX VR Injector can query the public **Virtual Pinball Spreadsheet (VPS)** database after loading a source table.
+In Hybrid mode, selected cleanup objects are forced hidden only while VPX is running in VR.
 
-The integration has two independent purposes:
+Outside VR, the original source visibility is preserved.
 
-### Existing VR release check
+---
 
-When the loaded source table can be matched confidently to a VPS table entry, VPX VR Injector checks the related VPX releases for dedicated VR versions.
+# 14. VPS page
 
-If one or more are available, a dedicated window displays all matching VR releases.
+The VPS page summarizes information retrieved from the public Virtual Pinball Spreadsheet database.
 
-Each result can include:
+Two independent features are available.
 
-- table thumbnail
+## 14.1 Existing VR releases
+
+When a confident match is found, VRI can display existing dedicated VR releases.
+
+Each release can show:
+
+- thumbnail
 - title
-- manufacturer and year
 - release version
 - authors
-- VPS features such as VR, Fleep, nFozzy, Hybrid, Mixed Reality, etc.
+- VPS feature tags
 - match confidence
-- an individual **Open release** button
+- **Open release** button
 
-Hover a thumbnail to enlarge it.
+Opening a release never downloads or replaces the current table automatically.
 
-The results window can be resized, minimized and maximized/restored.
+## 14.2 Recommended Cabinet Pack
 
-Choosing a VPS release never downloads or replaces anything automatically. You can always continue with VPX VR Injector.
+VRI can recommend the closest available Cabinet Pack using VPS metadata such as manufacturer and year.
 
-### Recommended Cabinet Pack
+The recommendation is also surfaced on the Cabinet page for faster use.
 
-When enough metadata is available, VPX VR Injector can suggest the closest available Cabinet Pack.
+Some eras do not have an exact dedicated pack, so the closest available equivalent may be proposed.
 
-The suggestion is based on the matched VPS table metadata such as manufacturer and year. It is never applied automatically: use **Use this pack** only when you want to accept it.
+## 14.3 VPS Settings
 
-Some historical generations do not have an exact dedicated VRI pack. In those cases, the application can suggest the closest available equivalent. For example, a Williams System 11 table can be offered **WPC Williams** as the closest available match.
+Open:
 
-### VPS options
+**Settings → VPS integration**
 
-Open **Settings > VPS** to control the two features independently:
+to control:
 
-- **Check VPS for existing VR versions**
-- **Suggest a Cabinet Pack from VPS metadata**
+- check VPS for existing VR versions
+- suggest a Cabinet Pack from VPS metadata
 
-Both are enabled by default.
+Both can be enabled independently.
 
-### Performance and cache
+## Cache and performance
 
-The VPS integration is designed not to rescan the complete online database every time a table is loaded.
+VRI uses local caching and an indexed VPS dataset to avoid rescanning the full online data every time a table is loaded.
 
-VPX VR Injector:
+If VPS or Internet access is unavailable, normal injection remains usable.
 
-- keeps a local VPS cache
-- builds a compact local index only when needed
-- keeps that index in memory during the current session
-- checks the VPS update timestamp periodically rather than on every table
-- caches release thumbnails
+---
 
-If VPS or the Internet connection is unavailable, table loading and injection continue normally.
+# 15. Activity page
 
-## 22. Progressive VR plunger
+The Activity page displays the current session log and important actions.
 
-`PinCab_Shooter` follows a progressive pull/release animation.
+Use it to confirm:
 
-Its animation follows the final injected position and remains compatible with pack scaling and Generic adjustments.
+- source-table loading
+- VPS matching
+- VR Cleanup scans
+- injection progress
+- errors and warnings
+- pack-specific corrections
 
-## 23. Mixed Reality sphere
+---
 
-Enable **360° Mixed Reality Sphere** before injection to add the optional chroma-key sphere.
+# 16. Settings
 
-Available colors:
+The Settings page centralizes application preferences.
 
-- Green
-- Magenta
-- White
-- Black
+## 16.1 VPS integration
 
-The generated table receives an **F12 VR Environment** switch:
+Controls the two VPS features independently.
 
-- VR Room
-- Mixed Reality
+## 16.2 Automatic launch after injection
 
-The selected Room Style is hidden when MR mode is active, while the cabinet remains available as intended.
+Choose the VPX executable used to launch a generated table after a successful injection.
 
-In Hybrid mode, Mixed Reality is integrated into the same F12 environment selection as the injected Standard / Deluxe / Ultra Minimal Rooms.
+Custom arguments can use:
 
-## 24. DigitGrid / Flasher DMD support
+```text
+{table}
+```
 
-Some tables use VPX Flashers instead of a normal VPinMAME DMD.
+## 16.3 Language
 
-Typical object names include:
+Supported:
+
+- English
+- French
+
+## 16.4 Appearance
+
+Supported:
+
+- Light
+- Dark
+
+## 16.5 Text size
+
+The global text-size control applies across the modern interface and integrated tools.
+
+Current range:
+
+- 85%
+- up to 160%
+
+Use this to improve readability on high-DPI or distant displays.
+
+Layouts are designed to grow with the selected text size.
+
+## 16.6 Help & onboarding
+
+From here you can:
+
+- replay Quick Tour
+- replay Complete Tutorial
+- reset first-launch onboarding
+
+## 16.7 Window geometry
+
+The application remembers:
+
+- main window size
+- main window position
+- monitor position in multi-screen Windows setups
+- maximized state
+
+---
+
+# 17. Quick Tour and Complete Tutorial
+
+## Quick Tour
+
+Explains the essential path from source table to injection.
+
+## Complete Tutorial
+
+Provides a longer walkthrough and can use demonstration data when no suitable source table is loaded.
+
+It covers:
+
+- Table loading
+- VPS
+- Cabinet recommendation
+- Room selection
+- Automatic dimensions
+- Generic adjustments
+- DMD Custom
+- button color
+- Artwork
+- editor workflow
+- `*_Empty` masks
+- rotation / opposite-side duplication
+- Preview 3D
+- VR Cleanup suggestions
+- AI Studio
+- Settings
+- final Inject VR action
+
+The tutorial highlights the precise area being discussed and follows integrated tools rather than relying on obsolete legacy dialogs.
+
+---
+
+# 18. DigitGrid / Flasher DMD support
+
+Some tables use VPX Flashers rather than a normal VPinMAME DMD.
+
+Typical names:
 
 ```text
 DigitGrid
@@ -607,13 +806,23 @@ digit003
 ...
 ```
 
-VPX VR Injector can detect this arrangement and reposition it onto the Cabinet Pack DMD area.
+VRI can detect and reposition this arrangement onto the Cabinet Pack DMD area.
 
-In **Hybrid mode**, the original DigitGrid / digit flashers keep their 2D layout. VRI creates a VR-positioned display layer and synchronizes its visual state while VPX is running in VR, so the same generated table can keep both layouts.
+In Hybrid mode, the original 2D layout is preserved and a VR-positioned display layer is used while VPX is in VR.
 
-## 25. EM tables and `.directb2s`
+---
 
-For EM tables or tables whose display is integrated into the backglass, keep a matching DirectB2S file beside the generated VR table.
+# 19. Progressive plunger
+
+`PinCab_Shooter` uses a progressive pull/release animation.
+
+Its placement follows the selected Cabinet Pack and final cabinet transformation.
+
+---
+
+# 20. EM tables and DirectB2S
+
+For EM tables or tables whose display is integrated into the backglass, keep a matching DirectB2S file next to the generated table.
 
 Example:
 
@@ -627,103 +836,183 @@ MyTable_VR.vpx
 MyTable_VR.directb2s
 ```
 
-The `.directb2s` base filename must exactly match the generated `.vpx` base filename.
+The `.directb2s` base filename must match the generated `.vpx` base filename exactly.
 
-## 26. Original backup
+---
 
-**Original backup** creates an additional safety copy of the source table.
-
-It is disabled by default because the generated VR table is already saved separately through **Save As**.
-
-## 27. Automatic launch after injection
-
-In **Settings > Automatic launch after injection**, you can configure the executable used to test a generated table after a successful injection.
-
-Custom arguments can use:
-
-```text
-{table}
-```
-
-When a VPinballX executable is selected and arguments are left empty, VPX VR Injector can use the normal play command automatically.
-
-The table is launched only after injection succeeds.
-
-## 28. Automatic updates
+# 21. Automatic updater
 
 The portable updater can:
 
 - check GitHub Releases
-- download and validate an update
+- download an update
+- validate it
 - replace application-managed files
 - preserve unrelated files and user data
 - roll back if replacement fails
 - relaunch VPX VR Injector
 
-## 29. Language, themes and tutorials
+---
 
-The interface supports:
+# 22. Troubleshooting
 
-- English
-- French
-- Dark theme
-- Light theme
+## Existing VR objects overlap the injected cabinet
 
-The application includes:
+Open **VR Cleanup** and review suggested Rail/Lockbar candidates.
 
-- **Quick Tour** — essential workflow
-- **Complete Tutorial** — detailed walkthrough of the main controls and features
+## DMD is slightly misplaced
 
-Both can be replayed from the **Help** menu. The guides also cover the experimental Hybrid workflow, Room selection, separate Hybrid artwork customization, Hybrid presets and VR-only cleanup behavior. The Complete Tutorial additionally covers VPS VR-release detection, the VPS result browser, Cabinet Pack recommendations and the VPS settings.
+Use **DMD Custom** rather than moving unrelated cabinet geometry.
+
+## Cabinet size looks wrong
+
+First confirm:
+
+- correct Cabinet Pack
+- Automatic dimensions enabled
+- Generic preset reset to zero
+
+Then apply small Generic corrections.
+
+## AI artwork does not match the cabinet cutouts
+
+Use the slot's `*_Empty` mask when available.
+
+## EM score/backglass does not appear
+
+Make sure the generated `.vpx` has a matching `.directb2s` beside it.
+
+## VPS is unavailable
+
+VPS access is optional. Normal table loading and injection continue without it.
 
 ---
+
 # 🇫🇷 Français
 
-## 1. À quoi sert VPX VR Injector ?
+## 1. Présentation
 
-VPX VR Injector prend une table Visual Pinball X (`.vpx`) existante et injecte un environnement VR complet autour de celle-ci.
+VPX VR Injector transforme une table Visual Pinball X (`.vpx`) existante en une nouvelle table compatible VR.
 
-Deux choix indépendants définissent une injection VR classique :
+Le fichier source reste intact et l'application crée un `.vpx` généré séparément.
 
-- **Cabinet Pack** — géométrie du pincab, configuration backbox/DMD et slots d'artwork.
-- **Room Style** — environnement VR autour du cabinet.
+La version 2.9 organise l'application autour d'un espace de travail moderne :
 
-VPX VR Injector propose également un **mode Hybride expérimental** qui conserve le comportement 2D/Desktop d'origine et ajoute une ou plusieurs Rooms VR dans la même table générée.
+1. **Table**
+2. **Cabinet**
+3. **Room**
+4. **Artwork**
+5. **Images extraites**
+6. **Aperçu 3D**
+7. **VR Cleanup**
+8. **VPS**
+9. **Activité**
+10. **Paramètres**
 
-La table générée est enregistrée dans un nouveau fichier `.vpx`. La table source n'est pas remplacée.
+La barre latérale suit le workflow naturel, du chargement de la table jusqu'à l'injection finale.
 
-## 2. Installation
+---
+
+## 2. Installation et premier lancement
 
 1. Téléchargez la dernière release.
-2. Extrayez l'archive.
+2. Extrayez l'archive dans un dossier normal disposant des droits d'écriture.
 3. Lancez `VpxVRInjector.exe`.
 
-Aucune installation Python n'est nécessaire pour la build autonome.
+La version Windows autonome ne nécessite pas Python.
 
-**Systèmes pris en charge :** Windows 10 / 11.
+Systèmes pris en charge :
+
+- Windows 10
+- Windows 11
+
+Au premier lancement, VPX VR Injector peut proposer :
+
+- **Tour rapide**
+- **Tutoriel complet**
+- Continuer sans tutoriel
+
+Les deux guides peuvent être relancés depuis :
+
+**Paramètres → Aide et tutoriels**
+
+Le premier lancement peut également être réinitialisé depuis cette zone pour les tests ou les démonstrations.
+
+---
 
 ## 3. Workflow recommandé
 
-1. Choisissez un **Cabinet Pack**.
-2. Choisissez le mode d'injection **VR uniquement** ou **Hybride (expérimental)**.
-3. En VR uniquement, choisissez Standard, Deluxe ou Ultra Minimal. En Hybrid, choisissez les Rooms à inclure.
-4. Chargez la table `.vpx` source.
-5. Consultez les éventuels résultats VPS / la suggestion de Cabinet Pack.
-6. Consultez l'éventuelle alerte et ouvrez **VR Cleanup** si nécessaire.
-7. Gardez **Dimensions auto** activé pour le premier essai.
-8. Ajustez les valeurs Generic uniquement si nécessaire.
-9. Ajustez **DMD Custom** uniquement pour les cas atypiques.
-10. Choisissez éventuellement la **couleur des boutons**.
-11. Personnalisez les artworks. En mode Hybrid, utilisez les contextes séparés Cabinet / Standard / Deluxe.
-12. Contrôlez le résultat dans l'**Aperçu 3D**.
-13. Activez éventuellement la **sphère Mixed Reality**.
-14. Cliquez sur **Injecter VR**.
-15. Choisissez le nom et le dossier de destination.
-16. Lancez éventuellement automatiquement la table générée.
+1. Chargez la table depuis **Table**.
+2. Consultez la détection VPS si elle est disponible.
+3. Choisissez un **Cabinet Pack**.
+4. Appliquez éventuellement la recommandation VPS.
+5. Choisissez le mode **VR uniquement** ou **Hybride**.
+6. Sélectionnez la ou les Rooms.
+7. Gardez **Dimensions automatiques** activé.
+8. N'utilisez les réglages Generic qu'en cas de besoin.
+9. N'utilisez **DMD Custom** que pour les layouts atypiques.
+10. Choisissez éventuellement la couleur des boutons.
+11. Personnalisez les artworks.
+12. Consultez les images extraites de la table.
+13. Vérifiez le résultat dans **Aperçu 3D**.
+14. Contrôlez les suggestions **VR Cleanup**.
+15. Activez éventuellement la **Mixed Reality**.
+16. Cliquez sur **Injecter VR**.
+17. Choisissez le nom de sortie.
+18. Lancez éventuellement automatiquement la table générée.
 
-## 4. Cabinet Pack
+---
 
-Le **Cabinet Pack** définit le pincab lui-même. Les packs disponibles comprennent :
+# 4. Onglet Table
+
+L'onglet **Table** est le point de départ.
+
+Utilisez **Parcourir...** ou glissez-déposez un fichier `.vpx`.
+
+Après chargement, VPX VR Injector peut analyser :
+
+- dimensions du playfield
+- images intégrées
+- objets DMD
+- GameItems source
+- éléments VR existants
+- candidats Rail/Rails / Lockbar
+- rails latéraux probables
+- métadonnées VPS
+
+### Sauvegarde originale
+
+La table source est déjà préservée puisque l'injection écrit dans un nouveau fichier.
+
+**Sauvegarde originale** crée une copie supplémentaire avant injection.
+
+Elle est désactivée par défaut.
+
+### Dimensions automatiques
+
+Gardez **Dimensions automatiques** activé pour la majorité des tables.
+
+VPX VR Injector adapte automatiquement le Cabinet Pack aux dimensions du playfield source.
+
+Les corrections Generic sont appliquées ensuite.
+
+---
+
+# 5. Onglet Cabinet
+
+## Cabinet Pack
+
+Le Cabinet Pack définit :
+
+- géométrie du cabinet
+- géométrie du backbox
+- logique de positionnement DMD
+- matériaux du cabinet
+- slots d'artwork
+- placement des boutons / du plunger
+- règles de redimensionnement
+
+Packs actuels :
 
 - Bally
 - Data East
@@ -736,205 +1025,64 @@ Le **Cabinet Pack** définit le pincab lui-même. Les packs disponibles comprenn
 - WPC95 Williams
 - WPC Williams
 
-Le bouton **`?`** affiche l'aperçu du pack.
+### Recommandation VPS
 
-Chaque Cabinet Pack peut définir sa propre :
+Lorsque VPS identifie suffisamment bien la table, l'onglet Cabinet affiche un Cabinet Pack recommandé.
 
-- géométrie de cabinet
-- géométrie de backbox
-- configuration DMD
-- liste de matériaux
-- liste de slots d'artwork
-- logique de redimensionnement et de positionnement
+Utilisez **Utiliser la recommandation** pour l'appliquer.
 
+La recommandation n'est jamais imposée. Vous pouvez choisir un autre pack manuellement puis réutiliser la recommandation ensuite.
 
-### WPC cabinet materials
+### Aperçu du cabinet
 
-The WPC Williams, WPC95 Williams and WPC95 Bally packs include the required cabinet materials directly so metallic cabinet parts do not depend on similarly named materials from the source table.
+L'onglet affiche un aperçu du pack sélectionné lorsqu'une vignette compatible est disponible.
 
-This prevents missing-material magenta/pink rendering on affected rails and cabinet hardware.
+---
 
+## 5.1 Dimensions et position Generic
 
-### Matériaux des cabinets WPC
-
-Les packs WPC Williams, WPC95 Williams et WPC95 Bally embarquent directement les matériaux nécessaires afin que les pièces métalliques du cabinet ne dépendent pas de matériaux portant le même nom dans la table source.
-
-Cela évite l'affichage rose/magenta lié à des matériaux manquants sur certains rails et éléments du cabinet.
-
-## 5. Room Style
-
-La **Room Style** est indépendante du Cabinet Pack.
-
-### Standard
-
-La Room Standard propose :
-
-- Mur gauche
-- Mur droit
-- Sol
-- Plafond
-
-Ces textures sont personnalisables.
-
-### Deluxe
-
-La Room Deluxe utilise un appartement détaillé composé de meshes aux UV complexes.
-
-Les textures suivantes sont volontairement protégées et injectées automatiquement :
-
-- Apartment Walls
-- Furniture 1
-- Furniture 2
-
-Vous pouvez toujours personnaliser :
-
-- les artworks du cabinet
-- backbox / backglass
-- **Poster 1**
-- **Poster 2**
-- les autres slots compatibles du Cabinet Pack
-
-### Ultra Minimal
-
-**Ultra Minimal** est une Room Style « cabinet only » pour les utilisateurs qui souhaitent l'environnement VR le plus léger possible.
-
-Seuls les éléments liés au cabinet sont injectés :
-
-- cabinet et backbox
-- backglass / DMD
-- artworks du cabinet
-- boutons du cabinet
-- plunger
-
-Aucune géométrie de Room n'est injectée :
-
-- aucun Mur gauche
-- aucun Mur droit
-- aucun Sol
-- aucun Plafond
-- aucun poster Deluxe
-
-L'Aperçu 3D affiche le cabinet sur fond noir, mais ce fond noir sert uniquement à la prévisualisation et n'est pas injecté comme géométrie de Room.
-
-## 5A. Mode Hybride expérimental
-
-Le mode Hybride crée un seul fichier `.vpx` généré qui peut conserver la table d'origine en **2D/Desktop/Cabinet** tout en activant le cabinet et les environnements VRI lorsque VPX fonctionne en VR.
-
-### Comportement 2D/Desktop
-
-Hors VR :
-
-- l'apparence et le comportement de la table source sont conservés
-- l'image Desktop / Backdrop d'origine est préservée
-- les rails, lockbars et autres objets VR Cleanup gardent leur état source normal
-- le cabinet et les géométries de Room VRI restent masqués
-
-### Comportement VR
-
-Lorsque VPX indique `RenderingMode = 2` :
-
-- le cabinet VRI injecté est activé
-- la Room VRI sélectionnée est activée
-- les règles de visibilité VR Cleanup s'appliquent uniquement en VR
-- le support DigitGrid Hybrid utilise une copie positionnée pour la VR tout en conservant le layout d'affichage 2D d'origine
-
-### Rooms incluses dans une table Hybrid
-
-Vous pouvez inclure :
-
-- **Standard**
-- **Deluxe**
-- **Ultra Minimal**
-- **Mixed Reality**, lorsque la sphère MR est activée
-
-Si Deluxe est incluse, elle devient la Room utilisée par défaut lors de l'entrée en VR. Utilisez **F12** pour changer d'environnement injecté.
-
-### Organisation des artworks Hybrid
-
-La personnalisation Hybrid est séparée en plusieurs contextes :
-
-- **Cabinet** — artworks cabinet/backbox/backglass communs
-- **Standard** — Mur gauche, Mur droit, Sol et Plafond
-- **Deluxe** — Poster 1 et Poster 2
-
-Ultra Minimal ne possède pas d'artwork spécifique à la Room.
-
-Désactiver une Room n'efface pas son état d'artwork. Les presets Hybrid peuvent enregistrer et restaurer ensemble Cabinet, Standard et Deluxe, y compris les artworks de Rooms temporairement désactivées.
-
-> **Le mode Hybride est expérimental.** Conservez la table source et validez le résultat généré en 2D/Desktop et en VR.
-
-## 6. Charger une table VPX source
-
-Cliquez sur la zone **TABLE VPX** ou glissez-déposez un `.vpx`.
-
-L'application analyse alors la table et peut :
-
-- lire les dimensions du playfield
-- extraire les images intégrées
-- suggérer des artworks utiles
-- détecter certains DMD DigitGrid / Flashers
-- exposer les GameItems à VR Cleanup
-- détecter des objets liés à une ancienne VR
-- détecter les candidats Rail/Rails et Lockbar par leur nom
-- détecter les géométries ressemblant probablement à des rails latéraux sur certains Primitive, Ramp et Flasher
-- interroger éventuellement VPS pour les versions VR existantes et une suggestion de Cabinet Pack
-
-### Alerte combinée VR / conflits cabinet
-
-Si des objets VR existants, des candidats Rail/Lockbar forts ou des rails probables détectés par géométrie sont trouvés, VPX VR Injector affiche **une seule alerte combinée**.
-
-Elle indique les catégories détectées et propose d'ouvrir immédiatement **VR Cleanup**.
-
-L'alerte n'est pas bloquante : vous pouvez continuer normalement si vous ne souhaitez pas ouvrir VR Cleanup.
-
-## 7. Dimensions automatiques
-
-**⚡ Dimensions auto** adapte le Cabinet Pack aux dimensions du playfield source.
-
-Conservez cette option activée dans la majorité des cas. Les réglages Generic servent à corriger le résultat si nécessaire après vérification.
-
-La géométrie de la Room est gérée séparément du redimensionnement du cabinet.
-
-## 8. Réglages Generic
+Les réglages Generic ajoutent une couche de correction après les dimensions automatiques.
 
 ### Taille
 
-- **Width (+/-)** — largeur du cabinet
-- **Length (+/-)** — longueur du cabinet
+- **Width**
+- **Length**
 
 ### Position
 
-- **X Offset** — correction horizontale
-- **Y Offset** — correction avant/arrière selon les axes du pack
-- **Z Offset** — correction verticale/profondeur selon la logique du template
+- **X Offset**
+- **Y Offset**
+- **Z Offset**
 
-Le bouton **↺ Reset** remet les valeurs Generic à `0`.
+Utilisez **Réinitialiser** pour remettre les valeurs Generic à zéro.
 
-### Old School
+### Centrage natif Bally
 
-Old School utilise des ajustements proportionnels. Les valeurs élevées produisent donc des changements géométriques importants.
+Le Cabinet Pack Bally possède une correction interne de centrage. Elle est appliquée automatiquement sans modifier la valeur X Offset visible par l'utilisateur.
 
-Les ensembles de boutons animés suivent les mêmes règles de transformation du cabinet, y compris avec les réglages Custom/Generic.
+---
 
-## 9. DMD Custom
+## 5.2 DMD Custom
 
-Le DMD est automatiquement ancré à la transformation finale du backbox et suit les changements de dimensions du cabinet.
+Le DMD suit normalement automatiquement la transformation finale du backbox.
 
-Dans la majorité des cas, gardez toutes les valeurs DMD Custom à `0`.
+Laissez les valeurs DMD Custom à `0` sauf si un ajustement précis est nécessaire.
 
-Pour une table nécessitant un micro-ajustement :
+Réglages disponibles :
 
-- **X** — décalage horizontal
-- **Y** — décalage selon le plan du pack
-- **Depth** — correction avant/arrière
-- **Width** — correction finale de largeur
-- **Height** — correction finale de hauteur
+- **X**
+- **Y**
+- **Depth**
+- **Width**
+- **Height**
 
-Ces valeurs sont enregistrées dans les presets Generic.
+Ces valeurs sont enregistrées dans les presets de dimensions.
 
-## 10. Presets Generic
+---
 
-Les presets Generic enregistrent :
+## 5.3 Presets de dimensions
+
+Les presets peuvent enregistrer :
 
 - Width
 - Length
@@ -947,49 +1095,144 @@ Les presets Generic enregistrent :
 - DMD Width
 - DMD Height
 
-Vous pouvez créer, charger, supprimer, importer et exporter des presets.
+Ils peuvent être créés, chargés, supprimés, importés et exportés.
 
-Extension partagée :
+Extension :
 
 ```text
 .vrippreset
 ```
 
-Les anciens presets restent compatibles ; les valeurs DMD manquantes sont chargées à `0`.
+Les anciens presets restent compatibles ; les valeurs DMD manquantes sont traitées comme `0`.
 
-## 11. BUTTONS CUSTOM
+---
 
-La zone **BUTTONS CUSTOM** permet de choisir la couleur des boutons de flipper du cabinet avant l'injection.
+## 5.4 Couleur des boutons
 
-Une seule couleur est appliquée à :
+La zone dédiée définit la couleur des ensembles de boutons injectés.
 
-- bague fixe gauche
-- poussoir mobile gauche
-- bague fixe droite
-- poussoir mobile droit
+La même couleur est appliquée aux côtés gauche et droit.
 
-La couleur choisie est mémorisée et visible dans l'**Aperçu 3D**.
+La couleur est également visible dans l'Aperçu 3D.
 
-Le bouton de reset remet la couleur rouge par défaut.
-
-### Matériau dédié
-
-VPX VR Injector utilise son propre matériau de bouton. Il ne dépend pas du nom des matériaux présents dans la table source et la couleur choisie ne recolore pas les autres objets de la table.
+La réinitialisation remet le rouge par défaut.
 
 ### Animation des boutons
 
 Dans la table générée :
 
-- touche flipper gauche → le poussoir gauche rentre
-- touche flipper droite → le poussoir droit rentre
-- les bagues extérieures restent fixes sur le cabinet
-- les deux boutons peuvent être actionnés simultanément
+- la touche de flipper gauche enfonce le poussoir gauche
+- la touche de flipper droite enfonce le poussoir droit
+- les bagues restent fixes
+- les deux côtés fonctionnent indépendamment
 
-Les boutons suivent les redimensionnements du Cabinet Pack et les réglages Generic/Custom.
+---
 
-## 12. Slots d'artwork
+# 6. Onglet Room
 
-L'écran principal affiche uniquement les slots compatibles avec le Cabinet Pack et la Room Style sélectionnés. En mode Hybrid, les artworks sont séparés en contextes **Cabinet**, **Standard** et **Deluxe** afin que chaque environnement conserve ses propres ressources.
+La Room est gérée indépendamment du cabinet.
+
+## 6.1 Mode VR uniquement
+
+Choisissez une Room Style.
+
+### Standard
+
+Contient :
+
+- Mur gauche
+- Mur droit
+- Sol
+- Plafond
+
+Les quatre textures sont personnalisables.
+
+### Deluxe
+
+Appartement détaillé utilisant des assets UV complexes.
+
+Les textures protégées sont injectées automatiquement et ne sont pas proposées à l'édition normale.
+
+Éléments personnalisables :
+
+- artworks cabinet
+- Backbox / Backglass
+- Poster 1
+- Poster 2
+
+### Ultra Minimal
+
+Injecte uniquement :
+
+- cabinet
+- backbox
+- backglass / DMD
+- artworks cabinet
+- boutons
+- plunger
+
+Aucune géométrie de Room environnante n'est injectée.
+
+---
+
+## 6.2 Mode Hybride expérimental
+
+Le mode Hybrid crée une table destinée à conserver :
+
+- l'expérience 2D/Desktop/Cabinet d'origine
+- un ou plusieurs environnements VR VRI
+
+Lorsque VPX passe en mode de rendu VR, la couche injectée s'active.
+
+Environnements possibles :
+
+- Standard
+- Deluxe
+- Ultra Minimal
+- Mixed Reality
+
+Utilisez **F12** pour changer d'environnement lorsque le script injecté le permet.
+
+### Comportement 2D
+
+Hors VR :
+
+- l'apparence source est conservée
+- le Desktop / Backdrop reste disponible
+- les objets source gardent leur visibilité normale
+- les géométries VRI restent masquées
+
+### Comportement VR
+
+En VR :
+
+- le cabinet VRI devient visible
+- la Room choisie devient visible
+- VR Cleanup s'applique uniquement en VR
+- les DMD DigitGrid compatibles utilisent la couche repositionnée pour la VR
+
+> Le mode Hybrid est expérimental. Testez toujours le résultat en 2D/Desktop et en VR.
+
+---
+
+# 7. Sphère Mixed Reality
+
+Activez **Sphère 360° Mixed Reality** pour injecter la sphère chroma-key optionnelle.
+
+Couleurs disponibles :
+
+- Vert
+- Magenta
+- Blanc
+- Noir
+
+La Mixed Reality est traitée comme un environnement et peut participer au changement d'environnement via F12.
+
+---
+
+# 8. Onglet Artwork
+
+L'onglet Artwork affiche uniquement les slots compatibles avec le Cabinet Pack et la Room actifs.
 
 Slots cabinet possibles :
 
@@ -1001,277 +1244,410 @@ Slots cabinet possibles :
 - Grilles
 - Coin Door
 
-### Room Standard
+Slots Standard :
 
 - Mur gauche
 - Mur droit
 - Sol
 - Plafond
 
-### Room Deluxe
-
-Les UV complexes de l'appartement ne sont pas proposées à l'édition normale. Les slots de Room personnalisables comprennent :
+Slots Deluxe :
 
 - Poster 1
 - Poster 2
 
-Les images peuvent être affectées par clic, glisser-déposer, extraction de la table source, éditeur, bibliothèque intégrée ou import d'un résultat IA.
+Sources d'artwork possibles :
 
-## 13. Bibliothèques intégrées
+- valeurs par défaut
+- bibliothèques intégrées
+- images extraites
+- fichiers externes
+- presse-papiers
+- IA
 
-### Bibliothèque de textures Standard
+---
 
-Les slots compatibles proposent des textures intégrées pour :
+## 8.1 Presets Artwork
+
+Les presets Artwork enregistrent les affectations courantes.
+
+En mode Hybrid, les contextes peuvent rester séparés :
+
+- Cabinet
+- Standard
+- Deluxe
+
+Désactiver une Room Hybrid n'efface pas son artwork.
+
+---
+
+## 8.2 Bibliothèque de textures Standard
+
+Les slots compatibles proposent des alternatives intégrées pour :
 
 - Sol
 - Plafond
 - Mur gauche
 - Mur droit
 
-Une texture sélectionnée devient l'artwork du slot et reste modifiable dans l'éditeur.
+Les textures restent éditables.
 
-L'orientation des murs reste cohérente entre bibliothèque, éditeur, vignette, Aperçu 3D et Room finale. Les transformations VPX nécessaires sont gérées automatiquement.
+---
 
-### Bibliothèque de posters Deluxe
+## 8.3 Bibliothèque de posters Deluxe
 
-Poster 1 et Poster 2 disposent d'une bibliothèque intégrée. Les posters sélectionnés restent modifiables dans l'éditeur normal.
+Poster 1 et Poster 2 disposent d'une bibliothèque intégrée.
 
-## 14. Images extraites de la table
+Ils restent modifiables après sélection.
 
-Les images intégrées au `.vpx` peuvent être réutilisées comme artworks.
+---
 
-VPX VR Injector propose d'abord les images probablement utiles selon leur nom, leurs dimensions et leur ratio.
+# 9. Onglet Images extraites
 
-- **Export** — enregistre l'image sélectionnée
-- **Utiliser comme...** — l'affecte à un slot compatible
-- **Tout afficher** — affiche toutes les images extraites
+Les images intégrées au `.vpx` deviennent disponibles après chargement de la table.
 
-Les cibles proposées suivent toujours le Cabinet Pack et la Room Style actifs.
+Le logiciel peut mettre en avant les images probablement utiles selon :
 
-## 15. Éditeur de textures
+- leur nom
+- leurs dimensions
+- leur ratio
 
-L'éditeur utilise une mise en page plus compacte et responsive afin de conserver les contrôles accessibles sur les écrans moins grands lorsque c'est possible.
+Actions disponibles :
 
-L'éditeur intégré prend en charge :
+- **Tout afficher**
+- sélectionner une ou plusieurs images
+- **Utiliser la sélection comme...**
+- **Exporter la sélection**
+- vider la sélection
 
-- plusieurs calques
+Seuls les slots compatibles sont proposés comme cibles.
+
+---
+
+# 10. Éditeur de textures
+
+L'éditeur intégré gère plusieurs calques.
+
+Fonctions :
+
 - déplacement
 - redimensionnement
-- zoom X/Y indépendant
+- largeur / hauteur indépendantes
 - rotation
 - miroir horizontal
 - ordre des calques
 - duplication
-- **affichage/masquage d'un calque via le bouton œil**
+- affichage / masquage
 - reset
 - réorganisation par glisser-déposer
-- collage depuis le presse-papiers
-- rognage inline
-- Available Images
+- collage presse-papiers
+- crop inline
+- Images disponibles
 - AI Artwork Assistant
 
 ### Déplacement clavier
 
-- **Flèche** = 1 px
-- **Shift + Flèche** = 10 px
+- Flèche = 1 px
+- Shift + Flèche = 10 px
 
 ### Dupliquer à l'opposé
 
-Crée une copie miroir à la position symétrique, particulièrement utile pour les côtés du cabinet.
+Crée une copie miroir à la position symétrique.
 
-## 16. Outil Rogner
+---
 
-Sélectionnez un calque puis utilisez **✂ Rogner**.
+## 10.1 Crop
 
-La zone de crop se déplace et se redimensionne directement dans le canvas.
+Sélectionnez un calque puis **Rogner**.
 
-- **Entrée** = appliquer
-- **Échap** = annuler
+- Entrée = appliquer
+- Échap = annuler
 
-Le contenu rogné conserve sa taille et sa position visibles dans la composition.
+La taille et la position visibles sont conservées.
 
-## 17. Masques `*_Empty`
+---
 
-Certains slots possèdent un masque `*_Empty` associé.
+## 10.2 Masques `*_Empty`
+
+Certains slots possèdent un masque `*_Empty`.
 
 L'éditeur prépare automatiquement :
 
-1. l'artwork dessous
-2. le masque dessus
-3. l'artwork sélectionné
+1. artwork dessous
+2. masque dessus
+3. artwork actif
 
-Cela facilite le placement derrière les éléments matériels et découpes protégées du cabinet.
+Le masque protège les découpes et éléments physiques du cabinet.
 
-## 18. AI Artwork Assistant / Studio
+---
 
-Services Web pris en charge :
+# 11. AI Artwork Assistant / Studio
+
+Le workflow IA intégré prend en charge :
 
 - Gemini
 - ChatGPT
 
-Aucune API payante n'est nécessaire. VPX VR Injector prépare les prompts et images puis ouvre le site du fournisseur pour le collage/dépôt manuel.
+Aucune API payante n'est nécessaire.
+
+VPX VR Injector prépare le prompt et les références, puis ouvre le fournisseur Web choisi.
+
+## Images de référence
 
 Les références peuvent provenir :
 
-- de la table source
+- des images extraites
 - de fichiers externes
+- des assets de démonstration pendant le Tutoriel complet
 
-Le Studio permet de préparer plusieurs slots compatibles tout en conservant la même conversation IA.
+Une ligne est surlignée uniquement lorsque sa case est cochée.
 
-Formats Artwork générique :
+## Slots Artwork
+
+Sélectionnez un ou plusieurs slots.
+
+Pour plusieurs slots, gardez la même conversation IA afin de conserver un style cohérent.
+
+## Formats Artwork génériques
 
 - Paysage 16:9
 - Portrait 9:16
 - Carré 1:1
 
-Les UV protégés de la Room Deluxe sont exclus des cibles IA. Poster 1 et Poster 2 restent disponibles.
+Les textures Deluxe UV protégées ne sont pas proposées comme cibles IA normales.
 
-## 19. Aperçu 3D
+---
 
-L'Aperçu 3D utilise les vrais meshes primitives et UV VPX de la configuration sélectionnée.
+# 12. Aperçu 3D
 
-Il affiche :
+L'Aperçu 3D affiche la configuration courante avant injection.
 
-- Cabinet Pack actif
-- Room Style active
-- artworks courants
-- couleur courante des boutons
-- proportions courantes du cabinet
+Il reflète :
 
-### Contrôles
+- Cabinet Pack
+- Room
+- artworks
+- dimensions du cabinet
+- couleur des boutons
+
+Contrôles :
 
 - glisser souris = rotation
 - molette = zoom
-- Avant / Gauche / Droite / Arrière / Dessus / 3/4
-- focus Room complète / Cabinet / Backbox
+- Avant
+- Gauche
+- Droite
+- Arrière
+- Dessus
+- 3/4
+- focus Room complète
+- focus Cabinet
+- focus Backbox
 - afficher/masquer Room
 - afficher/masquer Cabinet
-- Reset
+- Réinitialiser
 
-L'éclairage reste simplifié par rapport à VPX.
+L'éclairage est volontairement plus simple que dans VPX.
 
-## 20. VR Cleanup
+---
 
-**🧹 VR Cleanup** liste les GameItems de la table source avec leur nom, type et état de visibilité.
+# 13. VR Cleanup
 
-Le système de priorité combine des correspondances fiables par nom avec une analyse géométrique prudente.
+VR Cleanup liste les objets source pouvant être vérifiés avant injection.
 
-### Candidats forts par nom
+La page ne tente volontairement plus de reproduire la carte de l'éditeur VPX : une représentation approximative ne pouvait pas être suffisamment fiable pour tous les types d'objets.
 
-Les objets sont remontés en priorité lorsque leur nom contient notamment :
+Utilisez le nom et le type des objets pour décider quoi masquer.
 
-- `Rail` / `Rails`
-- `SideRail`
-- `Lockbar` / `Lock Bar`
-- `Lockdownbar` / `Lockdown Bar`
+## Suggestions
 
-Les Lockbars et Lockdownbars sont détectées uniquement par mot-clé. VPX VR Injector évite volontairement de les identifier par leur géométrie, car un apron peut avoir une forme similaire.
+Correspondances fortes possibles :
 
-### Rails latéraux probables par géométrie
+- Rail
+- Rails
+- SideRail
+- Lockbar
+- Lock Bar
+- Lockdownbar
+- Lockdown Bar
 
-Pour les objets **Primitive, Ramp et Flasher**, VPX VR Injector peut également signaler un rail probable si l'objet est :
+Certains Primitive, Ramp et Flasher peuvent aussi être signalés comme rails latéraux probables via des heuristiques prudentes.
 
-- long
-- fin
-- proche d'un bord latéral du playfield
+### Important
 
-Ces objets sont seulement remontés en priorité et identifiés comme correspondances géométriques probables. Ils ne sont **jamais masqués automatiquement**.
+Une suggestion n'est jamais masquée automatiquement.
 
-Tous les éléments suggérés sont automatiquement regroupés en haut de la liste VR Cleanup, avant les autres GameItems.
+Utilisez :
 
-Cochez **Masquer en VR** uniquement pour les objets que vous souhaitez rendre invisibles dans la table générée.
+- **Sélectionner les suggestions**
+- **Tout sélectionner**
+- **Effacer**
+- champ de recherche
 
-En **mode Hybrid**, ces règles de visibilité sont forcées uniquement lorsque VPX fonctionne en VR. Hors VR, la visibilité d'origine de la table source est conservée. Cela évite également que la logique F12 d'une table source réactive certains rails sélectionnés pendant l'utilisation VR de la table Hybrid.
+Puis cochez uniquement les objets que vous voulez réellement masquer.
 
-VR Cleanup ne supprime rien de la table `.vpx` source.
+Les objets en lecture seule ne peuvent pas être modifiés en toute sécurité.
 
-## 21. Intégration VPS
+## Mode Hybrid
 
-VPX VR Injector peut interroger la base publique **Virtual Pinball Spreadsheet (VPS)** après le chargement d'une table source.
+En Hybrid, les objets sélectionnés sont forcés invisibles uniquement lorsque VPX fonctionne en VR.
 
-L'intégration possède deux fonctions indépendantes.
+Hors VR, leur visibilité source est conservée.
 
-### Vérification des versions VR existantes
+---
 
-Lorsque la table chargée peut être associée avec suffisamment de confiance à une entrée VPS, VPX VR Injector vérifie les releases VPX associées pour rechercher des versions VR dédiées.
+# 14. Onglet VPS
 
-Si une ou plusieurs versions existent, une fenêtre dédiée affiche toutes les releases VR correspondantes.
+L'onglet VPS regroupe les informations provenant de la base publique Virtual Pinball Spreadsheet.
 
-Chaque résultat peut afficher :
+Deux fonctions indépendantes sont disponibles.
 
-- miniature de la table
+## 14.1 Releases VR existantes
+
+Lorsqu'une correspondance fiable est trouvée, VRI peut afficher les releases VR dédiées existantes.
+
+Chaque résultat peut présenter :
+
+- miniature
 - titre
-- fabricant et année
-- version de la release
+- version
 - auteurs
-- features VPS telles que VR, Fleep, nFozzy, Hybrid, Mixed Reality, etc.
+- tags VPS
 - niveau de correspondance
-- bouton **Open release** individuel
+- bouton **Ouvrir la release**
 
-Survolez une miniature pour l'agrandir.
+L'ouverture d'une release ne télécharge ni ne remplace automatiquement votre table.
 
-La fenêtre des résultats peut être redimensionnée, réduite et agrandie/restaurée.
+## 14.2 Cabinet Pack recommandé
 
-L'ouverture d'une release VPS ne télécharge et ne remplace jamais automatiquement de fichier. Vous pouvez toujours continuer avec VPX VR Injector.
+VRI peut recommander le pack disponible le plus proche selon les métadonnées VPS.
 
-### Cabinet Pack recommandé
+Cette recommandation apparaît aussi dans l'onglet Cabinet.
 
-Lorsque les métadonnées sont suffisantes, VPX VR Injector peut suggérer le Cabinet Pack disponible le plus adapté.
+Certaines générations n'ont pas de pack exact ; l'équivalent disponible le plus proche peut alors être proposé.
 
-La suggestion repose notamment sur le fabricant et l'année de la table identifiée sur VPS. Elle n'est jamais appliquée automatiquement : utilisez **Use this pack** uniquement si vous souhaitez l'accepter.
+## 14.3 Paramètres VPS
 
-Certaines générations historiques ne disposent pas d'un pack VRI exact. Dans ce cas, le logiciel peut proposer l'équivalent disponible le plus proche. Par exemple, une table Williams System 11 peut recevoir **WPC Williams** comme suggestion.
+Ouvrez :
 
-### Options VPS
+**Paramètres → Intégration VPS**
 
-Ouvrez **Paramètres > VPS** pour gérer séparément les deux fonctions :
+pour gérer indépendamment :
 
-- **Check VPS for existing VR versions**
-- **Suggest a Cabinet Pack from VPS metadata**
+- vérification des versions VR existantes
+- suggestion de Cabinet Pack
 
-Les deux options sont activées par défaut.
+## Cache et performances
 
-### Performances et cache
+VRI utilise un cache local et un index VPS afin de ne pas rescanner toute la base à chaque chargement.
 
-L'intégration VPS est conçue pour ne pas reparcourir toute la base en ligne à chaque chargement de table.
+Si VPS ou Internet est indisponible, l'injection normale reste fonctionnelle.
 
-VPX VR Injector :
+---
 
-- conserve un cache VPS local
-- construit un index compact uniquement lorsque nécessaire
-- garde cet index en mémoire pendant la session
-- vérifie périodiquement la date de mise à jour VPS au lieu de le faire à chaque table
-- met également les miniatures de releases en cache
+# 15. Onglet Activité
 
-Si VPS ou la connexion Internet est indisponible, le chargement et l'injection continuent normalement.
+L'onglet Activité affiche le journal de la session.
 
-## 22. Animation progressive du plunger
+Il permet de suivre :
 
-`PinCab_Shooter` utilise une animation progressive de tirage/relâchement.
+- chargement de la table
+- correspondance VPS
+- analyses VR Cleanup
+- progression de l'injection
+- avertissements
+- erreurs
+- corrections spécifiques à certains packs
 
-L'animation suit la position finale injectée et reste compatible avec le scaling du pack et les réglages Generic.
+---
 
-## 23. Sphère Mixed Reality
+# 16. Paramètres
 
-Activez **Sphère 360° Mixed Reality** avant l'injection pour ajouter la sphère chroma key optionnelle.
+## 16.1 Intégration VPS
 
-Couleurs disponibles :
+Active ou désactive séparément les deux fonctions VPS.
 
-- Vert
-- Magenta
-- Blanc
-- Noir
+## 16.2 Lancement automatique après injection
 
-La table générée reçoit un choix **F12 VR Environment** :
+Choisissez l'exécutable VPX utilisé pour lancer la table générée après une injection réussie.
 
-- VR Room
-- Mixed Reality
+Les arguments personnalisés peuvent utiliser :
 
-La Room Style active est masquée lorsque le mode MR est activé, tandis que le cabinet reste disponible comme prévu.
+```text
+{table}
+```
 
-En mode Hybrid, Mixed Reality est intégré au même sélecteur d'environnement F12 que les Rooms Standard / Deluxe / Ultra Minimal injectées.
+## 16.3 Langue
 
-## 24. DMD DigitGrid / Flashers
+- Français
+- Anglais
+
+## 16.4 Apparence
+
+- Clair
+- Sombre
+
+## 16.5 Taille du texte
+
+La taille du texte est globale et s'applique à la nouvelle interface ainsi qu'aux outils intégrés.
+
+Plage actuelle :
+
+- 85 %
+- jusqu'à 160 %
+
+## 16.6 Aide et tutoriels
+
+Vous pouvez :
+
+- relancer le Tour rapide
+- relancer le Tutoriel complet
+- réinitialiser le premier lancement
+
+## 16.7 Taille et position de la fenêtre
+
+L'application mémorise :
+
+- taille de la fenêtre principale
+- position
+- écran utilisé dans une configuration multi-écrans Windows
+- état maximisé
+
+---
+
+# 17. Tour rapide et Tutoriel complet
+
+## Tour rapide
+
+Présente le workflow essentiel.
+
+## Tutoriel complet
+
+Passe en revue de façon plus détaillée :
+
+- chargement de table
+- VPS
+- recommandation Cabinet Pack
+- Room
+- dimensions automatiques
+- réglages Generic
+- DMD Custom
+- couleur des boutons
+- Artwork
+- éditeur
+- masques `*_Empty`
+- rotation / duplication à l'opposé
+- Aperçu 3D
+- suggestions VR Cleanup
+- AI Studio
+- Paramètres
+- bouton Injecter VR final
+
+Le tutoriel utilise des données fictives ou de démonstration lorsque nécessaire et cible les zones réelles de la nouvelle interface.
+
+---
+
+# 18. DMD DigitGrid / Flashers
 
 Certaines tables utilisent des Flashers VPX au lieu d'un DMD VPinMAME classique.
 
@@ -1285,13 +1661,23 @@ digit003
 ...
 ```
 
-VPX VR Injector peut détecter cet ensemble et le repositionner sur la zone DMD du Cabinet Pack.
+VRI peut détecter cet ensemble et le repositionner dans la zone DMD du Cabinet Pack.
 
-En **mode Hybrid**, les DigitGrid / flashers `digitXXX` d'origine conservent leur layout 2D. VRI crée une couche d'affichage positionnée pour la VR et synchronise son état visuel lorsque VPX fonctionne en VR, afin que la même table générée puisse conserver les deux layouts.
+En mode Hybrid, le layout 2D d'origine est préservé et une couche repositionnée est utilisée pour la VR.
 
-## 25. Tables EM et `.directb2s`
+---
 
-Pour les tables EM ou celles dont l'affichage est intégré au backglass, conservez un fichier DirectB2S correspondant à côté de la table VR générée.
+# 19. Plunger progressif
+
+`PinCab_Shooter` utilise une animation progressive de tirage et de relâchement.
+
+Son placement suit le Cabinet Pack et la transformation finale du cabinet.
+
+---
+
+# 20. Tables EM et DirectB2S
+
+Pour les tables EM ou celles dont l'affichage est intégré au backglass, conservez un fichier DirectB2S correspondant à côté de la table générée.
 
 Exemple :
 
@@ -1307,57 +1693,60 @@ MaTable_VR.directb2s
 
 Le nom de base du `.directb2s` doit correspondre exactement à celui du `.vpx` généré.
 
-## 26. Sauvegarde originale
+---
 
-**Sauvegarde originale** crée une copie de sécurité supplémentaire de la table source.
-
-Elle est désactivée par défaut, puisque la table VR générée est déjà enregistrée séparément via **Enregistrer sous**.
-
-## 27. Lancement automatique après injection
-
-Dans **Paramètres > Lancement automatique après injection**, vous pouvez choisir l'exécutable utilisé pour tester automatiquement une table après une injection réussie.
-
-Les arguments personnalisés peuvent utiliser :
-
-```text
-{table}
-```
-
-Avec un exécutable VPinballX et des arguments laissés vides, VPX VR Injector peut utiliser automatiquement la commande de lecture habituelle.
-
-La table n'est lancée qu'après la réussite de l'injection.
-
-## 28. Mise à jour automatique
+# 21. Mise à jour automatique
 
 L'updater portable peut :
 
 - vérifier les releases GitHub
-- télécharger et valider la mise à jour
+- télécharger une mise à jour
+- la valider
 - remplacer les fichiers gérés par l'application
-- préserver les fichiers externes et données utilisateur
-- restaurer la version précédente si nécessaire
+- préserver les données utilisateur et fichiers externes
+- restaurer la version précédente en cas d'échec
 - relancer VPX VR Injector
 
-## 29. Langue, thèmes et tutoriels
+---
 
-L'interface prend en charge :
+# 22. Dépannage
 
-- Français
-- Anglais
-- thème sombre
-- thème clair
+## Des objets VR existants se superposent au cabinet
 
-Deux guides sont intégrés :
+Ouvrez **VR Cleanup** et vérifiez les candidats Rail / Lockbar.
 
-- **Tour rapide** — workflow essentiel
-- **Tutoriel complet** — passage détaillé des principaux contrôles et fonctionnalités
+## Le DMD est légèrement mal placé
 
-Les deux peuvent être relancés depuis le menu **Aide**. Les guides présentent également le workflow Hybrid expérimental, la sélection des Rooms, la personnalisation séparée des artworks Hybrid, les presets Hybrid et le comportement VR-only de VR Cleanup. Le Tutoriel complet présente en plus la détection VPS des releases VR, la fenêtre de résultats, les recommandations de Cabinet Pack et les options VPS.
+Utilisez **DMD Custom** plutôt que de déplacer toute la géométrie du cabinet.
+
+## Le cabinet semble mal dimensionné
+
+Vérifiez d'abord :
+
+- le bon Cabinet Pack
+- Dimensions automatiques activé
+- preset Generic remis à zéro
+
+Puis appliquez de petites corrections Generic si nécessaire.
+
+## L'artwork IA dépasse sur les découpes du cabinet
+
+Utilisez le masque `*_Empty` du slot lorsqu'il existe.
+
+## Le score/backglass EM ne s'affiche pas
+
+Vérifiez qu'un `.directb2s` portant exactement le même nom de base que le `.vpx` généré se trouve à côté.
+
+## VPS ne répond pas
+
+VPS est optionnel. Le fonctionnement normal de VPX VR Injector continue sans lui.
 
 ---
 
 ## Credits
 
-VR Room templates: **Sixtoe & Dardog**  
-Testing & feedback: **Speedygonzales**  
-Project repository: **Nesta78 / VPX-VR-INJECTOR**
+VR Room resources: **Sixtoe & Dardog**  
+Rawd Poster: **JoePicasso**  
+VPS: **all VPS Database contributors**  
+Testing & feedback: **Speedygonzales and the VPX community**  
+Repository: **Nesta78 / VPX-VR-INJECTOR**
