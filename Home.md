@@ -1,4 +1,4 @@
-# VPX VR Injector 3.2 — User Guide / Guide utilisateur
+# VPX VR Injector 3.3 — User Guide / Guide utilisateur
 
 > Complete user documentation for the redesigned VPX VR Injector interface.  
 > Documentation complète de la nouvelle interface VPX VR Injector.
