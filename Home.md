@@ -1,4 +1,4 @@
-# VPX VR Injector 3.5 — User Guide / Guide utilisateur
+# VPX VR Injector 3.6 — User Guide / Guide utilisateur
 
 > Complete user documentation for the redesigned VPX VR Injector interface.  
 > Documentation complète de la nouvelle interface VPX VR Injector.
@@ -586,8 +586,6 @@ Lighting is intentionally simpler than VPX itself.
 # 13. VR Cleanup
 
 VR Cleanup lists source-table objects that can be reviewed before injection.
-
-The page intentionally does **not** attempt to reproduce the VPX editor map. Approximate spatial rendering was removed because it could not reliably represent every VPX object type.
 
 Use the object name and type to decide what to hide.
 
@@ -1454,8 +1452,6 @@ L'éclairage est volontairement plus simple que dans VPX.
 # 13. VR Cleanup
 
 VR Cleanup liste les objets source pouvant être vérifiés avant injection.
-
-La page ne tente volontairement plus de reproduire la carte de l'éditeur VPX : une représentation approximative ne pouvait pas être suffisamment fiable pour tous les types d'objets.
 
 Utilisez le nom et le type des objets pour décider quoi masquer.
 
