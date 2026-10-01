@@ -3,6 +3,8 @@
 > Complete user documentation for the redesigned VPX VR Injector interface.  
 > Documentation complète de la nouvelle interface VPX VR Injector.
 
+⚠️ Note regarding antivirus software: some antivirus programs may flag VPX VR Injector in error. These detections are related to the application's packaging and specific functions, such as the update system. No malicious code has been intentionally included in the software. A digital signature for the application is planned to help reduce these false positives.
+If Windows Defender has quarantined VPX VR Injector: open Windows Security > Virus & threat protection > Protection history, select the detection corresponding to VPX VR Injector, and then choose "Restore" or "Allow on device"—but only if you downloaded the software from the official source. You can then relaunch the application.
 ---
 
 # 🇬🇧 English
